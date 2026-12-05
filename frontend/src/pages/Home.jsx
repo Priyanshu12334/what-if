@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { fetchCachedData, getCachedData, setCachedData } from '../api/memoryCache';
 import { useAuth } from '../context/AuthContext';
@@ -27,27 +27,10 @@ const Home = () => {
   const [loading, setLoading] = useState(() => getCachedData(cacheKey) === undefined);
   const [voting, setVoting] = useState(false);
   const [error, setError] = useState('');
-  const explanationRef = useRef(null);
-  const shouldScrollToExplanation = useRef(false);
 
   useEffect(() => {
     loadPoll();
   }, []);
-
-  useEffect(() => {
-    if (!shouldScrollToExplanation.current) return;
-    const el = explanationRef.current;
-    if (!el) return;
-    shouldScrollToExplanation.current = false;
-    const navbarHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
-    const rect = el.getBoundingClientRect();
-    const isFullyVisible =
-      rect.top >= navbarHeight &&
-      rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
-    if (!isFullyVisible) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-  }, [voting, selectedOption, poll?.explanation]);
 
   const loadPoll = async () => {
     if (getCachedData(cacheKey) === undefined) setLoading(true);
@@ -89,7 +72,6 @@ const Home = () => {
     setPoll(optimisticPoll);
     setCachedData(cacheKey, optimisticPoll);
     setSelectedOption(nextOption);
-    shouldScrollToExplanation.current = nextOption !== null;
     try {
       setVoting(true);
       setError('');
@@ -176,12 +158,12 @@ const Home = () => {
                   disabled={voting}
                   aria-pressed={selectedOption === index}
                   onClick={() => castVote(index)}
-                  className={`daily-poll-gradient daily-poll-option block w-full border p-4 text-left transition disabled:opacity-60 ${selectedOption === index ? 'border-[#f2a93b] bg-[#f2a93b]/5' : 'border-white/[0.08] hover:border-white/20'}`}
+                  className={`daily-poll-gradient daily-poll-option block w-full border p-4 text-left transition ${selectedOption === index ? 'border-[#f2a93b] bg-[#f2a93b]/5' : 'border-white/[0.08] hover:border-white/20'}`}
                 >
                   <div className="mb-3 flex items-start justify-between gap-4">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <span className="font-body text-sm text-[#F5F5F5]">{option.text}</span>
-                      {selectedOption === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b]">YOUR VOTE</span>}
+                      {selectedOption === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b] hidden sm:inline">YOUR VOTE</span>}
                     </div>
                     <span className="shrink-0 font-mono text-xs text-[#A1A1AA]">
                       {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
@@ -202,24 +184,26 @@ const Home = () => {
             </p>
           </div>
 
-          {((voting && selectedOption !== null) || poll.explanation) && (
-            <section ref={explanationRef} className="mt-4 border border-white/[0.08] p-5 sm:mt-0 md:mt-4 sm:p-6">
-              <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-[#f2a93b]">
-                WHAT MIGHT HAPPEN
-              </h2>
-              {voting && selectedOption !== null ? (
-                <div className="mt-3 space-y-3" aria-busy="true" aria-label="Loading explanation">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-4/5" />
-                </div>
-              ) : (
-                <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#ffffff]">
-                  {poll.explanation}
-                </p>
-              )}
-            </section>
-          )}
+          <section className="mt-4 border border-white/[0.08] p-5 sm:mt-0 md:mt-4 sm:p-6 min-h-[160px] sm:min-h-[140px]">
+            <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-[#f2a93b]">
+              WHAT MIGHT HAPPEN
+            </h2>
+            {selectedOption === null ? (
+              <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#A1A1AA]/50">
+                Vote to see what might happen.
+              </p>
+            ) : voting && !poll.explanation ? (
+              <div className="mt-3 space-y-3" aria-busy="true" aria-label="Loading explanation">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+              </div>
+            ) : (
+              <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#ffffff]">
+                {poll.explanation}
+              </p>
+            )}
+          </section>
         </div>
       )}
     </div>

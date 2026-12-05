@@ -86,13 +86,13 @@ const Login = () => {
     <AuthLayout
       badge="WELCOME BACK"
       headline="Your universes await."
-      subtext="Log in to vote, keep your streak alive and compare your what-if questions with real users."
+      subtext="Sign in to vote, keep your streak alive and compare your what-if questions with real users."
     >
-      <h1 className="font-heading text-3xl font-bold text-[#F5F5F5] mb-2 text-center">
+      <h1 className="font-heading text-2xl font-bold text-[#F5F5F5] mb-2 text-center">
         Welcome back
       </h1>
       <p className="font-body text-sm text-[#A1A1AA] mb-6 text-center">
-        Enter your credentials to continue.
+        Sign in to explore what-if scenarios.
       </p>
 
       {registered && (

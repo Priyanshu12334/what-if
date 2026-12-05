@@ -39,7 +39,7 @@ const AuthLayout = ({ children, badge, headline, subtext }) => {
           <span className="font-mono text-[11px] uppercase tracking-widest text-[#f2a93b] block">
             {badge}
           </span>
-          <h2 className="font-heading text-3xl font-bold text-[#F5F5F5] leading-tight">
+          <h2 className="font-heading text-2xl font-bold text-[#F5F5F5] leading-tight">
             {headline}
           </h2>
           <p className="font-body text-sm text-[#A1A1AA] leading-6">

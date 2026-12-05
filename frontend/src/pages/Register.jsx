@@ -111,11 +111,11 @@ const Register = () => {
       headline="Think. Pick. Compare."
       subtext="Create an account to vote on a daily what-if, explore categories and ask AI any what-if."
     >
-      <h1 className="font-heading text-3xl font-bold text-[#F5F5F5] mb-2 text-center">
+      <h1 className="font-heading text-2xl font-bold text-[#F5F5F5] mb-2 text-center">
         Create your account
       </h1>
       <p className="font-body text-sm text-[#A1A1AA] mb-6 text-center">
-        Join to vote on daily dilemmas and explore what-if scenarios.
+        Join to vote on daily what-ifs.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
