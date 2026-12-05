@@ -22,7 +22,7 @@ const createSeededRandom = (date) => {
 
 const createCommunityVotes = (date) => {
   const random = createSeededRandom(date);
-  const total = 55 + Math.floor(random() * 296);
+  const total = 20 + Math.floor(random() * 81);
   const weights = Array.from({ length: 4 }, () => random() + 0.1);
   const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
   const counts = weights.map((weight) => Math.floor((weight / weightTotal) * total));
@@ -131,7 +131,8 @@ const getPayload = async (question, userId) => {
   ]);
   const actualCountByOption = new Map(actualCounts.map(({ _id, count }) => [_id, count]));
   const actualVotes = question.options.map((_, index) => actualCountByOption.get(index) || 0);
-  const simulatedVotes = question.communityVotes;
+  const simulatedVotes = question.communityVotes || [0, 0, 0, 0];
+  const simulatedTotal = simulatedVotes.reduce((sum, count) => sum + count, 0);
   const combinedVotes = simulatedVotes.map((count, index) => count + actualVotes[index]);
   const percentages = getPercentages(combinedVotes);
   const payload = {
@@ -145,7 +146,8 @@ const getPayload = async (question, userId) => {
         votes: combinedVotes[index],
         percentage: percentages[index]
       })),
-      totalVotes: combinedVotes.reduce((sum, count) => sum + count, 0)
+      totalVotes: combinedVotes.reduce((sum, count) => sum + count, 0),
+      simulatedTotal
     }
   };
 

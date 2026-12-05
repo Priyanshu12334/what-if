@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 import { fetchCachedData, getCachedData, setCachedData } from '../api/memoryCache';
 import { useAuth } from '../context/AuthContext';
@@ -27,10 +27,27 @@ const Home = () => {
   const [loading, setLoading] = useState(() => getCachedData(cacheKey) === undefined);
   const [voting, setVoting] = useState(false);
   const [error, setError] = useState('');
+  const explanationRef = useRef(null);
+  const shouldScrollToExplanation = useRef(false);
 
   useEffect(() => {
     loadPoll();
   }, []);
+
+  useEffect(() => {
+    if (!shouldScrollToExplanation.current) return;
+    const el = explanationRef.current;
+    if (!el) return;
+    shouldScrollToExplanation.current = false;
+    const navbarHeight = document.querySelector('nav')?.getBoundingClientRect().height ?? 0;
+    const rect = el.getBoundingClientRect();
+    const isFullyVisible =
+      rect.top >= navbarHeight &&
+      rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+    if (!isFullyVisible) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [voting, selectedOption, poll?.explanation]);
 
   const loadPoll = async () => {
     if (getCachedData(cacheKey) === undefined) setLoading(true);
@@ -72,6 +89,7 @@ const Home = () => {
     setPoll(optimisticPoll);
     setCachedData(cacheKey, optimisticPoll);
     setSelectedOption(nextOption);
+    shouldScrollToExplanation.current = nextOption !== null;
     try {
       setVoting(true);
       setError('');
@@ -179,18 +197,27 @@ const Home = () => {
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-4">
             <p className="shrink-0 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
-              <span className="text-[#f2a93b]">TOTAL VOTES</span> <span className="font-semibold text-[#F5F5F5]">{poll.results.totalVotes}</span>
+              <span className="text-[#f2a93b]">TOTAL VOTES</span> <span className="font-semibold text-[#F5F5F5]">{poll.results.totalVotes}</span>{' '}
+              <span className="font-body text-xs normal-case tracking-normal text-[#A1A1AA]/50"></span>
             </p>
           </div>
 
-          {poll.explanation && (
-            <section className="mt-4 border border-white/[0.08] p-5 sm:mt-0 md:mt-4 sm:p-6">
+          {((voting && selectedOption !== null) || poll.explanation) && (
+            <section ref={explanationRef} className="mt-4 border border-white/[0.08] p-5 sm:mt-0 md:mt-4 sm:p-6">
               <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-[#f2a93b]">
                 WHAT MIGHT HAPPEN
               </h2>
-              <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#ffffff]">
-                {poll.explanation}
-              </p>
+              {voting && selectedOption !== null ? (
+                <div className="mt-3 space-y-3" aria-busy="true" aria-label="Loading explanation">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-4/5" />
+                </div>
+              ) : (
+                <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#ffffff]">
+                  {poll.explanation}
+                </p>
+              )}
             </section>
           )}
         </div>

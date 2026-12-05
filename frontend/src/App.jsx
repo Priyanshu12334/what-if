@@ -1,7 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import LoadingOverlay from './components/LoadingOverlay';
 import ProtectedRoute from './components/ProtectedRoute';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
@@ -28,11 +29,17 @@ const ContactScrollReset = () => {
   return null;
 };
 
+const LogoutLoadingOverlay = () => {
+  const { loggingOut } = useAuth();
+  return <LoadingOverlay visible={loggingOut} message="Logging out..." />;
+};
+
 const App = () => {
   return (
     <BrowserRouter>
       <AuthProvider>
         <ContactScrollReset />
+        <LogoutLoadingOverlay />
         <div className="site-shell min-h-screen bg-[#000000] text-[#F5F5F5] flex flex-col font-sans overflow-x-clip w-full">
           <Navbar />
           <main className="flex-1 w-full overflow-x-clip">

@@ -6,18 +6,17 @@ A full-stack web application that presents a new speculative question every day,
 
 ## Table of Contents
 
-1. [Project Overview](#project-overview)
-2. [Key Features](#key-features)
-3. [Tech Stack](#tech-stack)
-4. [Project Screenshots](#project-screenshots)
-5. [Project Structure](#project-structure)
-6. [Installation & Setup](#installation--setup)
-7. [Environment Variables](#environment-variables)
-8. [Running the Project](#running-the-project)
-9. [API Overview](#api-overview)
-10. [Future Improvements](#future-improvements)
-11. [Author](#author)
-12. [License](#license)
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Screenshots](#project-screenshots)
+- [Project Structure](#project-structure)
+- [Installation & Setup](#installation--setup)
+- [Environment Variables](#environment-variables)
+- [Running the Project](#running-the-project)
+- [API Overview](#api-overview)
+- [Future Improvements](#future-improvements)
+- [Author](#author)
 
 ---
 
@@ -285,4 +284,3 @@ All API routes are prefixed with `/api`. Protected routes require a `Authorizati
 - Portfolio: [Portfolio](https://portfolio-ten-blond-87.vercel.app)
 - GitHub: [GitHub](https://github.com/Priyanshu12334)
 - LinkedIn: [Linkedin](https://www.linkedin.com/in/priyanshu-suyal-5732b224a)
-

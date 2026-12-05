@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
@@ -14,6 +14,50 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showSlowMsg, setShowSlowMsg] = useState(false);
+  const slowMsgTimerRef = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/health', { signal: controller.signal }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        if (slowMsgTimerRef.current) {
+          clearTimeout(slowMsgTimerRef.current);
+          slowMsgTimerRef.current = null;
+        }
+        setShowSlowMsg(false);
+      }
+    };
+    const handlePageshow = () => {
+      if (slowMsgTimerRef.current) {
+        clearTimeout(slowMsgTimerRef.current);
+        slowMsgTimerRef.current = null;
+      }
+      setShowSlowMsg(false);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pageshow', handlePageshow);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pageshow', handlePageshow);
+      if (slowMsgTimerRef.current) {
+        clearTimeout(slowMsgTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearSlowMsgTimer = () => {
+    if (slowMsgTimerRef.current) {
+      clearTimeout(slowMsgTimerRef.current);
+      slowMsgTimerRef.current = null;
+    }
+    setShowSlowMsg(false);
+  };
 
   if (user) {
     return <Navigate to="/daily" replace />;
@@ -23,10 +67,15 @@ const Login = () => {
     e.preventDefault();
     setError('');
     setLoading(true);
+    slowMsgTimerRef.current = setTimeout(() => {
+      setShowSlowMsg(true);
+    }, 5000);
     try {
       await login(email, password);
+      clearSlowMsgTimer();
       navigate('/daily');
     } catch (err) {
+      clearSlowMsgTimer();
       setError(err.response?.data?.error || 'Invalid credentials. Please try again.');
     } finally {
       setLoading(false);
@@ -97,10 +146,24 @@ const Login = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full h-11 rounded-none bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-xs uppercase tracking-widest font-semibold px-6 transition disabled:opacity-50 cursor-pointer flex items-center justify-center"
+          className="w-full h-11 rounded-none bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-xs uppercase tracking-widest font-semibold px-6 transition disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer inline-flex items-center justify-center gap-2"
         >
-          {loading ? 'Please wait…' : 'Sign In'}
+          {loading && (
+            <span
+              aria-hidden="true"
+              className="h-4 w-4 shrink-0 rounded-full border-2 border-white/30 border-t-white animate-spin motion-reduce:animate-none"
+            />
+          )}
+          {loading ? 'Signing in...' : 'Sign In'}
         </button>
+
+        <p
+          className={`min-h-[1.25rem] text-sm text-center text-slate-400 transition-all duration-500 motion-reduce:transition-none ${
+            showSlowMsg ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+          }`}
+        >
+          Connecting to server, this can take a moment…
+        </p>
       </form>
 
       <p className="mt-6 font-body text-xs text-[#A1A1AA] text-center">

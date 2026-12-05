@@ -9,6 +9,7 @@ export const AuthProvider = ({ children }) => {
     const saved = localStorage.getItem('user');
     return saved ? JSON.parse(saved) : null;
   });
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     const handleSessionExpired = () => setUser(null);
@@ -32,6 +33,8 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  const doLogout = async () => {};
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -39,7 +42,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, doLogout, loggingOut, setLoggingOut }}>
       {children}
     </AuthContext.Provider>
   );

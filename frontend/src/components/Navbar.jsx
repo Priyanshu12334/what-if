@@ -1,14 +1,27 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, doLogout, loggingOut, setLoggingOut } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
   const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
+  const isMountedRef = useRef(true);
+  const logoutTimerRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      clearTimeout(logoutTimerRef.current);
+      clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -35,22 +48,57 @@ const Navbar = () => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (showLogoutModal) setShowLogoutModal(false);
+        if (showLogoutModal && !loggingOut) setShowLogoutModal(false);
         if (mobileMenuOpen) setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showLogoutModal, mobileMenuOpen]);
+  }, [showLogoutModal, mobileMenuOpen, loggingOut]);
+
+  const errorToast = logoutError ? (
+    <div
+      role="alert"
+      className="fixed bottom-5 right-5 z-50 border border-red-500/30 bg-[#0D0D0D] px-4 py-3 font-body text-sm text-red-400 shadow-xl"
+    >
+      {logoutError}
+    </div>
+  ) : null;
 
   if (pathname === '/login' || pathname === '/register') {
-    return null;
+    return errorToast;
   }
 
-  const confirmLogout = () => {
+  const confirmLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
     setShowLogoutModal(false);
-    logout();
-    navigate('/login');
+    setLogoutError('');
+
+    try {
+      await Promise.all([
+        doLogout(),
+        new Promise((resolve) => {
+          logoutTimerRef.current = setTimeout(resolve, 800);
+        })
+      ]);
+
+      if (!isMountedRef.current) return;
+      logout();
+      setLoggingOut(false);
+      navigate('/login', { replace: true });
+    } catch (err) {
+      clearTimeout(logoutTimerRef.current);
+      logoutTimerRef.current = null;
+
+      if (!isMountedRef.current) return;
+      setLoggingOut(false);
+      setLogoutError(err?.message || 'Failed to log out. Please try again.');
+      clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => {
+        if (isMountedRef.current) setLogoutError('');
+      }, 4000);
+    }
   };
 
   const navLinkClass = (path) =>
@@ -101,8 +149,9 @@ const Navbar = () => {
                 </Link>
                 <button
                   type="button"
+                  disabled={loggingOut}
                   onClick={() => setShowLogoutModal(true)}
-                  className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA] hover:text-red-400 transition cursor-pointer"
+                  className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA] hover:text-red-400 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Logout
                 </button>
@@ -178,11 +227,12 @@ const Navbar = () => {
             <div className="mt-auto border-t border-white/[0.08] pt-4">
               <button
                 type="button"
+                disabled={loggingOut}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   setShowLogoutModal(true);
                 }}
-                className="block w-full py-4 text-center font-mono text-sm uppercase tracking-widest text-red-400/80 transition hover:text-red-400"
+                className="block w-full py-4 text-center font-mono text-sm uppercase tracking-widest text-red-400/80 transition hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Logout
               </button>
@@ -212,15 +262,17 @@ const Navbar = () => {
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
               <button
                 type="button"
+                disabled={loggingOut}
                 onClick={() => setShowLogoutModal(false)}
-                className="border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer"
+                className="border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 No, Cancel
               </button>
               <button
                 type="button"
+                disabled={loggingOut}
                 onClick={confirmLogout}
-                className="bg-[#e5484d] hover:bg-[#e64046] text-white px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer"
+                className="bg-[#e5484d] hover:bg-[#e64046] text-white px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Yes, Logout
               </button>
@@ -228,6 +280,7 @@ const Navbar = () => {
           </div>
         </div>
       )}
+      {errorToast}
     </>
   );
 };
