@@ -35,7 +35,27 @@ const questions = [
   'What if humans could photosynthesize?',
   'What if you could see in the dark?',
   'What if the sky turned green?',
-  'What if every book disappeared?'
+  'What if every book disappeared?',
+  'What if you only needed four hours of sleep?',
+  'What if your phone could only use one app each day?',
+  'What if every purchase had to be paid for in coins?',
+  'What if you could replay one hour of your day?',
+  'What if your alarm clock chose your bedtime?',
+  'What if snacks gave you energy instead of meals?',
+  'What if your house did all the chores by itself?',
+  'What if you could send one text to your past self?',
+  'What if every screen showed how much time you spent on it?',
+  'What if your bank account earned a tiny bit every night?',
+  'What if you could instantly learn one small skill each week?',
+  'What if your commute took no time but you had to walk home?',
+  'What if your dreams were short movies you could save?',
+  'What if you could mute one everyday sound at a time?',
+  'What if your calendar automatically protected your free time?',
+  'What if all your passwords became easy-to-remember phrases?',
+  'What if you could trade one habit with a friend for a week?',
+  'What if your fridge suggested meals using only leftovers?',
+  'What if you had a personal robot that could do one task a day?',
+  'What if weekends were three days long but workdays were longer?'
 ];
 
 const seed = async () => {

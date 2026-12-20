@@ -173,9 +173,9 @@ const Landing = () => {
         </div>
       </section>
 
-      <footer className="w-full bg-[#000000] text-left">
+      <footer className="mt-20 w-full border-t border-white/5 bg-[#000000] text-left">
         <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:py-12">
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-[2fr_1fr_1fr] md:gap-8">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-[2fr_1fr_1fr] md:gap-x-12 md:gap-y-8">
             <div className="col-span-2 flex min-w-0 flex-col items-start gap-2 md:col-span-1">
               <Link to="/" className="inline-flex min-h-10 items-center font-heading text-base font-bold tracking-tight sm:text-lg">
                 <span><span className="text-[#FFFFFF]">WHAT</span><span className="text-[#f2a93b]"> IF?</span></span>
