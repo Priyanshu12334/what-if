@@ -104,33 +104,53 @@ const Landing = () => {
       >
         <div className="max-w-6xl mx-auto px-6 pt-20 sm:pt-28 pb-16 sm:pb-24">
           <p className="font-mono text-xs tracking-widest text-[#f2a93b] uppercase mb-2">
-            FEATURED WHAT-IF
+            FEATURED WHAT-IFS
           </p>
-          <h2 className="font-heading text-3xl sm:text-3xl font-bold text-[#F5F5F5] mb-3">
-            Try a what-if
+          <h2 className="font-heading text-3xl sm:text-3xl font-semibold text-[#F5F5F5] mb-3">
+            Explore Fascinating Scenarios
           </h2>
           <p className="mb-10 max-w-4xl font-body text-sm sm:text-base leading-relaxed text-[#A1A1AA]">
-            Explore interesting what-if scenarios, share your thoughts, vote on possibilities, and discover what others think.
+            Dive into mind-bending what-if possibilities, share your thoughts, and discover what others think.
           </p>
 
-          <div className="border border-white/[0.08] bg-[#0A0A0A] rounded-xl p-6 sm:p-8">
-            <div className="mb-4">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
-                THE QUESTION
-              </span>
-              <p className="font-heading text-2xl sm:text-[26px] text-[#F5F5F5] font-bold leading-snug">
-                What if gravity suddenly reversed for 10 seconds every day?
-              </p>
-            </div>
-
-            <div className="pt-3">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
-                WHAT MIGHT HAPPEN
-              </span>
-              <p className="font-body text-sm sm:text-base text-[#F5F5F5]/80 leading-relaxed font-normal">
-                If gravity reversed for 10 seconds every day, everything would suddenly be pulled upward instead of downward. People, cars, water, and loose objects would fly into the sky. When gravity returned to normal, everything would fall back down, causing massive destruction and chaos. Even 10 seconds could change life on Earth forever.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {[
+              {
+                badge: 'SPACE & PHYSICS',
+                question: 'What if you fell into a black hole?',
+                description: 'As you got closer, gravity would become incredibly strong, stretching your body like a noodle in a process called spaghettification. Once you crossed the event horizon, escaping would be impossible. No one knows what lies beyond.',
+              },
+              {
+                badge: 'EARTH & NATURE',
+                question: 'What if Earth suddenly stopped spinning?',
+                description: 'Everything not firmly anchored would keep hurtling east at incredible speeds. Massive supersonic winds and tsunamis would sweep across continents, causing global destruction and making survival nearly impossible.',
+              },
+              {
+                badge: 'MULTIVERSE',
+                question: 'What if Captain America had never returned the Infinity Stones?',
+                description: "The alternate timelines created during the Avengers' time heist would be left vulnerable and permanently splintered. Without the stones in their proper times, some realities would lose their defenses against devastating cosmic threats.",
+              },
+            ].map(({ badge, question, description }) => (
+              <article key={question} className="featured-card-gradient flex h-full flex-col rounded-xl border border-white/[0.08] bg-[#0A0A0A] p-6 transition duration-200 hover:border-[#f2a93b]/40 hover:shadow-[0_16px_48px_rgba(242,169,59,0.07)] sm:p-7">
+                <span className="mb-5 inline-flex w-fit items-center rounded-full border border-[#f2a93b]/20 bg-[#f2a93b]/[0.07] px-3 py-1.5 font-mono text-[11px] uppercase tracking-wide text-[#f2a93b]">
+                  {badge}
+                </span>
+                <h3 className="mb-6 font-heading text-lg font-bold leading-snug text-[#F5F5F5] sm:text-[19px]">
+                  {question}
+                </h3>
+                <div className="mb-7 flex-1">
+                  <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#f2a93b]">
+                    WHAT MIGHT HAPPEN
+                  </span>
+                  <p className="font-body text-sm leading-relaxed text-[#F5F5F5]/75">
+                    {description}
+                  </p>
+                </div>
+                <Link to="/daily" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#f2a93b]/50 px-5 font-body text-xs font-semibold uppercase tracking-widest text-[#f2a93b] transition-colors duration-200 hover:bg-[#f2a93b] hover:text-[#000000]">
+                  Explore Scenario <span aria-hidden="true">→</span>
+                </Link>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -173,9 +193,9 @@ const Landing = () => {
         </div>
       </section>
 
-      <footer className="mt-20 w-full border-t border-white/5 bg-[#000000] text-left">
+      <footer className="mt-20 w-full border-t border-white/[0.08] bg-[#000000] text-left">
         <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:py-12">
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-[2fr_1fr_1fr] md:gap-x-12 md:gap-y-8">
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-[2fr_1fr_1fr] md:gap-x-12 md:gap-y-8">
             <div className="col-span-2 flex min-w-0 flex-col items-start gap-2 md:col-span-1">
               <Link to="/" className="inline-flex min-h-10 items-center font-heading text-base font-bold tracking-tight sm:text-lg">
                 <span><span className="text-[#FFFFFF]">WHAT</span><span className="text-[#f2a93b]"> IF?</span></span>
@@ -208,9 +228,9 @@ const Landing = () => {
               </div>
             </div>
           </div>
-          <div className="mt-8 flex flex-col gap-2 border-t border-white/[0.08] pt-4 md:flex-row md:items-center md:justify-between">
-            <p className="font-body text-xs text-[#A1A1AA]">A product by Priyanshu Suyal</p>
-            <p className="font-body text-xs text-[#A1A1AA]">&copy; 2026 WHAT IF? All rights reserved.</p>
+          <div className="mt-6 flex flex-row items-center justify-between gap-2 border-t border-white/10 pt-4 text-[11px] sm:text-xs whitespace-nowrap">
+            <p className="font-body text-[#A1A1AA]">Built by Priyanshu Suyal</p>
+            <p className="font-body text-[#A1A1AA]">&copy; 2026 WHAT IF?</p>
           </div>
         </div>
       </footer>

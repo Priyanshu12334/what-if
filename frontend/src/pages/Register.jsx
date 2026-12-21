@@ -109,7 +109,7 @@ const Register = () => {
     <AuthLayout
       badge="JOIN FOR FREE"
       headline="Think. Pick. Compare."
-      subtext="Create an account to vote on a daily what-if, explore categories and ask AI any what-if."
+      subtext="Create an account to vote on a daily what-if, explore categories and ask AI any what-if scenario."
     >
       <h1 className="font-heading text-2xl font-bold text-[#F5F5F5] mb-2 text-center">
         Create your account

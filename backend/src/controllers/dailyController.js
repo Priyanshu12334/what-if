@@ -64,17 +64,22 @@ const getQuestionOfTheDay = async () => {
   const existing = await Question.findOne({ date });
   if (existing) return existing;
 
-  const templates = await Question.find({ date: { $gte: '2000-01-01', $lte: '2000-01-30' } }).sort({ date: 1 });
+  const templates = await Question.find({ date: { $gte: '2000-01-01', $lte: '2000-02-19' } }).sort({ date: 1 });
   if (!templates.length) return null;
   const dayOfYear = Math.floor(
     (Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) -
       Date.UTC(today.getUTCFullYear(), 0, 0)) / 86400000
   );
-  const text = templates[dayOfYear % templates.length].text;
+  const template = templates[dayOfYear % templates.length];
   try {
     return await Question.findOneAndUpdate(
       { date },
-      { $setOnInsert: { date, text } },
+      { $setOnInsert: {
+        date,
+        text: template.text,
+        ...(template.options?.length === 4 ? { options: template.options, explanation: template.explanation } : {}),
+        ...(template.communityVotes?.length === 4 ? { communityVotes: template.communityVotes } : {})
+      } },
       { new: true, upsert: true }
     );
   } catch (error) {
