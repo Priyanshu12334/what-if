@@ -181,8 +181,8 @@ const Home = () => {
             <p className="shrink-0 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
               <span className="text-[#f2a93b]">TOTAL VOTES</span> <span className="font-semibold text-[#F5F5F5]">{poll.results.totalVotes}</span>{' '}
               <span className="ml-2 inline-flex items-center gap-1.5 align-middle" aria-label="Live poll">
-                <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
-                <span className="text-[10px] font-semibold tracking-wider text-[#A1A1AA]/70">LIVE</span>
+                <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-[#22C55E] animate-pulse motion-reduce:animate-none" />
+                <span className="text-[10px] font-semibold tracking-wider text-[#34D399]">LIVE</span>
               </span>
               <span className="font-body text-xs normal-case tracking-normal text-[#A1A1AA]/50"></span>
             </p>
