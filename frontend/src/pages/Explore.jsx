@@ -20,7 +20,7 @@ const CategoryCard = ({ cat }) => {
       to={`/categories/${cat.slug}`}
       className="category-card-gradient group block border border-white/[0.08] hover:border-white/[0.25] transition duration-300 text-left bg-[#0A0A0A] overflow-hidden"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0A0A0A]">
+      <div className="relative aspect-[4/3] max-sm:aspect-[5/4] w-full overflow-hidden bg-[#0A0A0A]">
         {image && !imageFailed ? (
           <img
             src={image}
@@ -31,24 +31,24 @@ const CategoryCard = ({ cat }) => {
           />
         ) : (
           <div className="absolute inset-1 flex items-center justify-center border border-white/[0.08] bg-[#0A0A0A]">
-            <span className="font-heading text-8xl sm:text-9xl text-[#F5F5F5]/10">{initials}</span>
+            <span className="font-heading text-8xl sm:text-9xl max-sm:text-6xl text-[#F5F5F5]/10">{initials}</span>
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/60 via-transparent to-transparent pointer-events-none" />
-        <span className="absolute top-3 left-3 z-10 font-mono text-[10px] uppercase tracking-widest text-[#A1A1AA] bg-[#0A0A0A]/80 px-2 py-0.5 border border-white/[0.08] backdrop-blur-sm">
+        <span className="absolute top-3 left-3 z-10 font-mono text-[10px] uppercase tracking-widest text-[#A1A1AA] bg-[#0A0A0A]/80 px-2 py-0.5 border border-white/[0.08] backdrop-blur-sm max-sm:top-2 max-sm:left-2 max-sm:text-[9px] max-sm:px-1.5 max-sm:py-0">
           {cat.group}
         </span>
       </div>
 
-      <div className="p-5 flex flex-col justify-between">
+      <div className="p-5 max-sm:p-4 flex flex-col justify-between">
         <div>
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#F5F5F5] group-hover:text-[#f2a93b] transition duration-200">
+          <h2 className="font-heading text-xl sm:text-2xl max-sm:text-base max-sm:sm:text-xl font-bold text-[#F5F5F5] group-hover:text-[#f2a93b] transition duration-200">
             {cat.name}
           </h2>
-          <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] mt-1.5 block">
+          <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] mt-1.5 block max-sm:mt-1">
             {cat.count} What If Questions
           </span>
-          <p className="font-body text-xs text-[#A1A1AA] line-clamp-2 leading-relaxed mt-3">
+          <p className="font-body text-xs text-[#A1A1AA] line-clamp-2 leading-relaxed mt-3 max-sm:mt-2 max-sm:line-clamp-3">
             {cat.description}
           </p>
         </div>
@@ -122,8 +122,8 @@ const Explore = () => {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-16 text-left">
-      <div className="pb-8 mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
+      <div className="pb-5 mb-5 sm:pb-8 sm:mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
           <div>
             <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
               CATEGORIES
@@ -138,7 +138,7 @@ const Explore = () => {
           <button
             onClick={fetchRandom}
             disabled={randomLoading}
-            className="bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-auto "
+            className="bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] px-4 py-2 text-[11px] sm:px-5 sm:py-2.5 sm:text-xs font-body uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-60 shrink-0 self-start sm:self-auto"
           >
             {randomLoading ? 'Loading…' : 'Random what if'}
           </button>
@@ -209,20 +209,35 @@ const Explore = () => {
           />
           {searchQuery && (
             <button
+              type="button"
+              aria-label="Clear search"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[#A1A1AA] hover:text-[#F5F5F5] transition"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-[#A1A1AA] hover:text-[#F5F5F5] transition cursor-pointer"
             >
-              [clear]
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {groups.map((group) => (
             <button
               key={group}
               onClick={() => setActiveGroup(group)}
-              className={`font-mono text-xs uppercase tracking-widest px-3 py-1.5 border transition cursor-pointer max-sm:flex max-sm:min-h-[44px] max-sm:min-w-0 max-sm:items-center max-sm:justify-center max-sm:whitespace-normal max-sm:break-words max-sm:px-1.5 max-sm:py-1.5 max-sm:text-[11px] max-sm:text-center max-sm:leading-tight ${
+              className={`font-mono text-[11px] sm:text-xs uppercase tracking-widest px-2.5 py-1 sm:px-3 sm:py-1.5 border transition cursor-pointer ${
                 activeGroup === group
                   ? 'border-[#f2a93b] text-[#f2a93b] bg-[#f2a93b]/10'
                   : 'border-white/[0.08] text-[#A1A1AA] hover:border-white/[0.25] hover:text-[#F5F5F5]'
@@ -247,7 +262,7 @@ const Explore = () => {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
           {[...Array(8)].map((_, i) => (
             <div key={i} className="border border-white/[0.08] bg-[#0A0A0A]">
               <div className="aspect-[4/3] w-full bg-[#F5F5F5]/5 animate-pulse" />
@@ -267,7 +282,7 @@ const Explore = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-sm:gap-4">
           {filteredCategories.map((cat) => (
             <CategoryCard key={cat.slug} cat={cat} />
           ))}
