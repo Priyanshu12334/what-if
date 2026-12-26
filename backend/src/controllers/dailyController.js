@@ -140,20 +140,25 @@ const getPayload = async (question, userId) => {
   const simulatedTotal = simulatedVotes.reduce((sum, count) => sum + count, 0);
   const combinedVotes = simulatedVotes.map((count, index) => count + actualVotes[index]);
   const percentages = getPercentages(combinedVotes);
+  const totalVotes = combinedVotes.reduce((sum, count) => sum + count, 0);
   const payload = {
     question: question.text,
     options: question.options.map(({ text }) => ({ text })),
     myVote: vote?.optionIndex ?? null,
     streak: await getStreak(userId),
-    results: {
-      options: question.options.map(({ text }, index) => ({
-        text,
-        votes: combinedVotes[index],
-        percentage: percentages[index]
-      })),
-      totalVotes: combinedVotes.reduce((sum, count) => sum + count, 0),
-      simulatedTotal
-    }
+    results: vote
+      ? {
+          options: question.options.map(({ text }, index) => ({
+            text,
+            votes: combinedVotes[index],
+            percentage: percentages[index]
+          })),
+          totalVotes,
+          simulatedTotal
+        }
+      : {
+          totalVotes
+        }
   };
 
   if (vote) {
@@ -176,31 +181,26 @@ export const getDailyQuestion = async (req, res) => {
 export const submitDailyVote = async (req, res) => {
   try {
     const { optionIndex } = req.body;
-    if (optionIndex !== null && (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex > 3)) {
-      return res.status(400).json({ message: 'Choose a valid option.' });
-    }
     const question = await getQuestionOfTheDay();
     if (!question) return res.status(404).json({ message: 'No question found.' });
     const generated = await ensureGenerated(await ensureCommunityVotes(question));
-    if (optionIndex !== null && optionIndex >= generated.options.length) {
+    const filter = { user: req.user.id, question: generated._id };
+    const existing = await Vote.findOne(filter);
+    if (existing) {
+      return res.status(409).json({ message: 'You have already voted today.' });
+    }
+    if (!Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex > 3 || optionIndex >= generated.options.length) {
       return res.status(400).json({ message: 'Choose a valid option.' });
     }
-    const filter = { user: req.user.id, question: generated._id };
-    let existing = await Vote.findOne(filter);
-    if (optionIndex === null) {
-      if (existing) await Vote.deleteOne({ _id: existing._id });
-    } else if (existing) {
-      existing.optionIndex = optionIndex;
-      await existing.save();
-    } else {
-      try {
-        await Vote.create({ ...filter, optionIndex });
-      } catch (error) {
-        if (error.code !== 11000) throw error;
-        existing = await Vote.findOneAndUpdate(filter, { $set: { optionIndex } }, { new: true });
+    try {
+      await Vote.create({ ...filter, optionIndex });
+    } catch (error) {
+      if (error.code === 11000) {
+        return res.status(409).json({ message: 'You have already voted today.' });
       }
+      throw error;
     }
-    res.status(existing || optionIndex === null ? 200 : 201).json(await getPayload(generated, req.user.id));
+    res.status(201).json(await getPayload(generated, req.user.id));
   } catch (error) {
     console.error(error.message, error.stack, error.groqResponseBody);
     res.status(500).json({ message: 'Could not save your vote.' });

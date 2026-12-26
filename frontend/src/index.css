@@ -105,7 +105,7 @@ button.daily-poll-option {
 }
 
 @media (hover: hover) {
-  .daily-poll-option:hover:not([aria-pressed="true"]) {
+  .daily-poll-option:hover:not([aria-pressed="true"]):not(:disabled) {
     border-color: rgba(245, 166, 35, 0.4);
     background-color: rgba(255, 255, 255, 0.05);
   }
@@ -194,4 +194,39 @@ select {
 .landing-page {
   position: relative;
   isolation: isolate;
+}
+
+@keyframes vote-feedback-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.vote-feedback-enter {
+  animation: vote-feedback-fade-up 500ms ease-out 300ms both;
+}
+
+@keyframes vote-feedback-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.vote-feedback-reload-enter {
+  animation: vote-feedback-fade-in 500ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vote-feedback-enter,
+  .vote-feedback-reload-enter {
+    animation: none;
+  }
 }

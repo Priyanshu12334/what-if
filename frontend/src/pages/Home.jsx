@@ -1,22 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../api/axios';
 import { fetchCachedData, getCachedData, setCachedData } from '../api/memoryCache';
 import { useAuth } from '../context/AuthContext';
 import Skeleton from '../components/Skeleton';
-
-const getPercentages = (counts) => {
-  const total = counts.reduce((sum, count) => sum + count, 0);
-  if (!total) return counts.map(() => 0);
-  const exact = counts.map((count) => (count / total) * 100);
-  const percentages = exact.map(Math.floor);
-  const order = exact
-    .map((percentage, index) => ({ index, fraction: percentage - percentages[index] }))
-    .sort((a, b) => b.fraction - a.fraction);
-  for (let index = 0; index < 100 - percentages.reduce((sum, percentage) => sum + percentage, 0); index += 1) {
-    percentages[order[index].index] += 1;
-  }
-  return percentages;
-};
 
 const Home = () => {
   const { user } = useAuth();
@@ -29,10 +15,55 @@ const Home = () => {
   const [animating, setAnimating] = useState(false);
   const [animFade, setAnimFade] = useState(true);
   const [animProgress, setAnimProgress] = useState(null);
+  const [justVoted, setJustVoted] = useState(false);
+  const [feedbackPct, setFeedbackPct] = useState(null);
+  const feedbackRafRef = useRef(null);
+  const hasPlayedLoadAnimRef = useRef(false);
   const [error, setError] = useState('');
 
+  const hasVoted = poll?.myVote !== null && poll?.myVote !== undefined;
+  const activeOption = hasVoted ? poll.myVote : selectedOption;
+
+  const getVoteFeedback = () => {
+    const options = poll?.results?.options;
+    if (!hasVoted || !options?.length) return null;
+    const myPct = options[poll.myVote]?.percentage;
+    if (myPct === undefined) return null;
+    const percentages = options.map((o) => o.percentage);
+    const maxPct = Math.max(...percentages);
+    const minPct = Math.min(...percentages);
+    const displayPct = feedbackPct ?? myPct;
+    const pct = <span className="font-bold text-[#f2a93b]">{displayPct}%</span>;
+    if (myPct === maxPct) return <>You&apos;re with the majority. {pct} picked this.</>;
+    if (myPct === minPct) return <>Rare pick! Only {pct} chose this.</>;
+    return <>{pct} picked the same as you.</>;
+  };
+
+  const voteFeedback = getVoteFeedback();
+
+  const playLoadBarFill = (options) => {
+    if (!options?.length || hasPlayedLoadAnimRef.current) return;
+    hasPlayedLoadAnimRef.current = true;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+    setAnimating(true);
+    setAnimFade(true);
+    setAnimProgress(options.map(() => 0));
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setAnimProgress(options.map((o) => o.percentage));
+      });
+    });
+    setTimeout(() => setAnimating(false), 600);
+  };
+
   useEffect(() => {
+    if (poll?.myVote !== null && poll?.myVote !== undefined && poll.results?.options?.length) {
+      playLoadBarFill(poll.results.options);
+    }
     loadPoll();
+    return () => {
+      if (feedbackRafRef.current) cancelAnimationFrame(feedbackRafRef.current);
+    };
   }, []);
 
   const loadPoll = async () => {
@@ -43,6 +74,9 @@ const Home = () => {
       setPoll(data);
       setSelectedOption(data.myVote);
       setStreak(data.streak);
+      if (data?.myVote !== null && data?.myVote !== undefined && data.results?.options?.length) {
+        playLoadBarFill(data.results.options);
+      }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
@@ -50,56 +84,60 @@ const Home = () => {
     }
   };
 
-  const castVote = async (optionIndex) => {
-    if (voting || !poll) return;
-    const previousPoll = poll;
-    const previousOption = selectedOption;
-    const nextOption = selectedOption === optionIndex ? null : optionIndex;
-    const counts = poll.results.options.map(({ votes }) => votes);
-    if (previousOption !== null) counts[previousOption] -= 1;
-    if (nextOption !== null) counts[nextOption] += 1;
-    const percentages = getPercentages(counts);
-    const optimisticPoll = {
-      ...poll,
-      myVote: nextOption,
-      results: {
-        ...poll.results,
-        options: poll.results.options.map((result, index) => ({
-          ...result,
-          votes: counts[index],
-          percentage: percentages[index]
-        })),
-        totalVotes: counts.reduce((sum, count) => sum + count, 0)
-      }
-    };
-    setPoll(optimisticPoll);
-    setCachedData(cacheKey, optimisticPoll);
-    setSelectedOption(nextOption);
-    if (nextOption !== null) {
-      setAnimating(true);
-      setAnimFade(false);
-      setAnimProgress(optimisticPoll.results.options.map(() => 0));
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setAnimProgress(optimisticPoll.results.options.map((o) => o.percentage));
-          setAnimFade(true);
-        });
-      });
-      setTimeout(() => setAnimating(false), 600);
-    }
+  const lockInVote = async () => {
+    if (voting || !poll || hasVoted || selectedOption === null) return;
     try {
       setVoting(true);
       setError('');
-      const { data } = await api.post('/daily/vote', { optionIndex: nextOption });
+      const { data } = await api.post('/daily/vote', { optionIndex: selectedOption });
       setCachedData(cacheKey, data);
       setPoll(data);
       setSelectedOption(data.myVote);
       setStreak(data.streak);
+      setAnimating(true);
+      setAnimFade(false);
+      setAnimProgress((data.results?.options || []).map(() => 0));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setAnimProgress((data.results?.options || []).map((o) => o.percentage));
+          setAnimFade(true);
+        });
+      });
+      setTimeout(() => setAnimating(false), 600);
+      setJustVoted(true);
+      hasPlayedLoadAnimRef.current = true;
+      const targetPct = data.results?.options?.[data.myVote]?.percentage;
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      if (targetPct !== undefined && !reducedMotion) {
+        if (feedbackRafRef.current) cancelAnimationFrame(feedbackRafRef.current);
+        setFeedbackPct(0);
+        const start = performance.now();
+        const delay = 300;
+        const duration = 600;
+        const step = (now) => {
+          const elapsed = now - start;
+          if (elapsed < delay) {
+            feedbackRafRef.current = requestAnimationFrame(step);
+            return;
+          }
+          const progress = Math.min(1, (elapsed - delay) / duration);
+          setFeedbackPct(Math.round(targetPct * progress));
+          if (progress < 1) {
+            feedbackRafRef.current = requestAnimationFrame(step);
+          } else {
+            setFeedbackPct(null);
+            feedbackRafRef.current = null;
+          }
+        };
+        feedbackRafRef.current = requestAnimationFrame(step);
+      } else {
+        setFeedbackPct(null);
+      }
     } catch (err) {
-      setPoll(previousPoll);
-      setCachedData(cacheKey, previousPoll);
-      setSelectedOption(previousOption);
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.message || err.message || 'Something went wrong. Please try again.');
+      if (err.response?.status === 409) {
+        loadPoll();
+      }
     } finally {
       setVoting(false);
     }
@@ -141,9 +179,16 @@ const Home = () => {
             <h1 className="font-heading page-title font-bold text-[#F5F5F5]">
               {poll?.question || 'No daily question available'}
             </h1>
-            <p className="font-body text-sm text-[#A1A1AA] mt-4">
-              One question for everyone, every day. Pick your answer to see the explanation.
-            </p>
+            {poll && (
+              <p className="font-body text-sm text-[#A1A1AA] mt-4 grid">
+                <span className={`col-start-1 row-start-1 ${hasVoted ? 'invisible' : ''}`} aria-hidden={hasVoted}>
+                  One question for everyone, every day. Lock in your answer to see what might happen.
+                </span>
+                <span className={`col-start-1 row-start-1 ${!hasVoted ? 'invisible' : ''}`} aria-hidden={!hasVoted}>
+                  You&apos;re in! Come back tomorrow for a new question.
+                </span>
+              </p>
+            )}
           </>
         )}
       </div>
@@ -170,27 +215,55 @@ const Home = () => {
                 <button
                   key={index}
                   type="button"
-                  disabled={voting}
-                  aria-pressed={selectedOption === index}
-                  onClick={() => castVote(index)}
-                  className={`daily-poll-gradient daily-poll-option block w-full border border-white/[0.2] bg-white/[0.03] px-5 h-16 sm:h-17 flex flex-col text-left transition overflow-hidden cursor-pointer ${selectedOption === index ? '!border-[#f2a93b] bg-[#f2a93b]/5' : ''}`}
+                  disabled={voting || hasVoted}
+                  aria-pressed={activeOption === index}
+                  onClick={() => setSelectedOption(index)}
+                  className={`daily-poll-gradient daily-poll-option w-full border border-white/[0.2] bg-white/[0.03] px-5 py-[14px] min-h-[80px] sm:min-h-[68px] flex flex-col justify-center gap-[10px] text-left transition overflow-hidden ${hasVoted || voting ? 'cursor-default' : 'cursor-pointer'} ${activeOption === index ? '!border-[#f2a93b] bg-[#f2a93b]/5' : ''}`}
                 >
-                  <div className="flex-1 flex items-center justify-between gap-4">
+                  <div className="flex items-center justify-between gap-4">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <span className="font-body text-sm text-[#F5F5F5]">{option.text}</span>
-                      {selectedOption === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b] hidden sm:inline">YOUR VOTE</span>}
+                      {hasVoted && poll.myVote === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b] hidden sm:inline">YOUR VOTE</span>}
                     </div>
-                    <span className={`shrink-0 font-mono text-xs text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${selectedOption === null ? 'invisible' : (animating && !animFade ? 'opacity-0' : 'opacity-100')}`}>
-                      {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
-                    </span>
+                    <div className="shrink-0 flex flex-col items-end gap-[6px] sm:gap-0">
+                      {hasVoted && poll.myVote === index && (
+                        <span className="sm:hidden font-mono text-[9px] leading-[12px] uppercase tracking-widest text-[#f2a93b]">
+                          YOUR VOTE
+                        </span>
+                      )}
+                      <span className={`font-mono text-xs leading-none sm:leading-normal text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${!hasVoted ? 'invisible' : (animating && !animFade ? 'opacity-0' : 'opacity-100')}`}>
+                        {hasVoted ? `${poll.results?.options?.[index]?.votes ?? 0} votes · ${poll.results?.options?.[index]?.percentage ?? 0}%` : '0 votes · 0%'}
+                      </span>
+                    </div>
                   </div>
-                  <div className={`mb-3 h-1 w-full bg-[#F5F5F5]/10 ${selectedOption === null ? 'invisible' : ''}`}>
-                    <div className="h-full bg-[#f2a93b] rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : (selectedOption === null ? 0 : poll.results.options[index].percentage))}%` }} />
+                  <div className={`h-1 w-full bg-[#F5F5F5]/10 ${!hasVoted ? 'hidden' : ''}`}>
+                    <div className="h-full bg-[#f2a93b] rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : (!hasVoted ? 0 : (poll.results?.options?.[index]?.percentage ?? 0)))}%` }} />
                   </div>
                 </button>
               ))}
             </div>
+            {!hasVoted && (
+              <div className="mt-4 mb-[4px] flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={selectedOption === null || voting}
+                  onClick={lockInVote}
+                  className="inline-flex items-center justify-center h-[40px] sm:h-[36px] px-[14px] py-0 !rounded-[8px] bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-[11px] uppercase tracking-widest font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Lock in my vote
+                </button>
+                <span className="font-body text-xs text-[#A1A1AA]">
+                  You can&apos;t change it later.
+                </span>
+              </div>
+            )}
           </section>
+
+          {voteFeedback && (
+            <p className={`mt-4 font-body text-sm text-[#E4E4E7] ${justVoted ? 'vote-feedback-enter' : 'vote-feedback-reload-enter'}`}>
+              {voteFeedback}
+            </p>
+          )}
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-4">
             <p className="shrink-0 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
@@ -203,12 +276,12 @@ const Home = () => {
             </p>
           </div>
 
-          <section className="mt-4 border border-white/[0.08] p-5 sm:mt-0 md:mt-4 sm:p-6 min-h-[160px] sm:min-h-[140px]">
+          <section className="mt-4 border border-white/[0.08] p-[20px] sm:mt-0 md:mt-4">
             <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-[#f2a93b]">
               WHAT MIGHT HAPPEN
             </h2>
-            {selectedOption === null ? (
-              <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#A1A1AA]/50">
+            {!hasVoted ? (
+              <p className="mt-3 w-full max-w-none font-body font-light text-[15px] leading-[1.6] text-[#A1A1AA]/50">
                 Vote to see what might happen.
               </p>
             ) : voting && !poll.explanation ? (
@@ -218,7 +291,7 @@ const Home = () => {
                 <Skeleton className="h-4 w-4/5" />
               </div>
             ) : (
-              <p className="mt-3 w-full max-w-none font-body font-light text-base leading-7 text-[#ffffff]">
+              <p className="mt-3 w-full max-w-none font-body font-light text-[15px] leading-[1.6] text-[#ffffff]">
                 {poll.explanation}
               </p>
             )}
