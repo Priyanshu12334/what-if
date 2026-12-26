@@ -101,7 +101,14 @@ button[aria-label] {
 }
 
 button.daily-poll-option {
-  border-radius: 11px;
+  border-radius: 8px;
+}
+
+@media (hover: hover) {
+  .daily-poll-option:hover:not([aria-pressed="true"]) {
+    border-color: rgba(245, 166, 35, 0.4);
+    background-color: rgba(255, 255, 255, 0.05);
+  }
 }
 
 input,

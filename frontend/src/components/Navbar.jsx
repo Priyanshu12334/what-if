@@ -109,10 +109,10 @@ const Navbar = () => {
     }`;
 
   const mobileNavLinkClass = (path) =>
-    `font-mono ${['/daily', '/categories', '/ask'].includes(path) ? 'font-semibold' : ''} text-sm uppercase tracking-widest py-4 text-center transition block ${
+    `font-mono font-semibold text-[15px] uppercase tracking-widest py-4 text-center transition block ${
       pathname === path
         ? 'text-[#f2a93b]'
-        : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
+        : 'text-[#D4D4D8] hover:text-[#F5F5F5]'
     }`;
 
   return (

@@ -165,7 +165,7 @@ const Home = () => {
       ) : poll && (
         <div className="mt-6">
           <section>
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {poll.options.map((option, index) => (
                 <button
                   key={index}
@@ -173,24 +173,20 @@ const Home = () => {
                   disabled={voting}
                   aria-pressed={selectedOption === index}
                   onClick={() => castVote(index)}
-                  className={`daily-poll-gradient daily-poll-option block w-full border p-4 text-left transition overflow-hidden ${selectedOption === index ? 'border-[#f2a93b] bg-[#f2a93b]/5' : 'border-white/[0.08] hover:border-white/20'} ${animating && selectedOption === index ? 'scale-[0.98]' : ''}`}
+                  className={`daily-poll-gradient daily-poll-option block w-full border border-white/[0.2] bg-white/[0.03] px-5 h-16 sm:h-17 flex flex-col text-left transition overflow-hidden cursor-pointer ${selectedOption === index ? '!border-[#f2a93b] bg-[#f2a93b]/5' : ''}`}
                 >
-                  <div className="mb-3 flex items-start justify-between gap-4">
+                  <div className="flex-1 flex items-center justify-between gap-4">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <span className="font-body text-sm text-[#F5F5F5]">{option.text}</span>
                       {selectedOption === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b] hidden sm:inline">YOUR VOTE</span>}
                     </div>
-                    {selectedOption !== null && (
-                      <span className={`shrink-0 font-mono text-xs text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${animating && !animFade ? 'opacity-0' : 'opacity-100'}`}>
-                        {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
-                      </span>
-                    )}
+                    <span className={`shrink-0 font-mono text-xs text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${selectedOption === null ? 'invisible' : (animating && !animFade ? 'opacity-0' : 'opacity-100')}`}>
+                      {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
+                    </span>
                   </div>
-                  {selectedOption !== null && (
-                    <div className="h-1 bg-[#F5F5F5]/10">
-                      <div className="h-full bg-[#f2a93b] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : poll.results.options[index].percentage)}%` }} />
-                    </div>
-                  )}
+                  <div className={`mb-3 h-1 w-full bg-[#F5F5F5]/10 ${selectedOption === null ? 'invisible' : ''}`}>
+                    <div className="h-full bg-[#f2a93b] rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : (selectedOption === null ? 0 : poll.results.options[index].percentage))}%` }} />
+                  </div>
                 </button>
               ))}
             </div>
@@ -234,3 +230,5 @@ const Home = () => {
 };
 
 export default Home;
+
+
