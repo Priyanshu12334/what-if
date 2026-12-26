@@ -102,14 +102,14 @@ const Navbar = () => {
   };
 
   const navLinkClass = (path) =>
-    `font-mono ${['/daily', '/categories', '/ask'].includes(path) ? 'font-medium' : ''} text-xs uppercase tracking-widest border-b pb-1 transition ${
+    `font-mono ${['/daily', '/categories', '/ask'].includes(path) ? 'font-semibold' : ''} text-xs uppercase tracking-widest border-b pb-1 transition ${
       pathname === path
         ? 'border-[#f2a93b] text-[#f2a93b]'
         : 'border-transparent text-[#A1A1AA] hover:text-[#F5F5F5]'
     }`;
 
   const mobileNavLinkClass = (path) =>
-    `font-mono ${['/daily', '/categories', '/ask'].includes(path) ? 'font-medium' : ''} text-sm uppercase tracking-widest py-4 text-center transition block ${
+    `font-mono ${['/daily', '/categories', '/ask'].includes(path) ? 'font-semibold' : ''} text-sm uppercase tracking-widest py-4 text-center transition block ${
       pathname === path
         ? 'text-[#f2a93b]'
         : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
@@ -151,7 +151,7 @@ const Navbar = () => {
                   type="button"
                   disabled={loggingOut}
                   onClick={() => setShowLogoutModal(true)}
-                  className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA] hover:text-red-400 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="inline-flex items-center justify-center h-8 px-3 text-xs font-mono uppercase tracking-widest rounded-lg bg-[#D93F45] text-white font-semibold transition-colors duration-200 hover:bg-[#C2343A] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Logout
                 </button>
@@ -161,7 +161,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="sm:hidden relative flex h-8 w-8 items-center justify-center bg-transparent text-[#A1A1AA] hover:text-[#F5F5F5] transition cursor-pointer"
+                className="sm:hidden relative flex h-8 w-8 items-center justify-center bg-transparent text-[#FFFFFF] hover:text-[#FFFFFF] transition cursor-pointer"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileMenuOpen}
               >
@@ -225,17 +225,19 @@ const Navbar = () => {
               </div>
             </div>
             <div className="mt-auto border-t border-white/[0.08] pt-4">
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShowLogoutModal(true);
-                }}
-                className="block w-full py-4 text-center font-mono text-sm uppercase tracking-widest text-red-400/80 transition hover:text-red-400 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Logout
-              </button>
+              <div className="flex justify-center w-full">
+                <button
+                  type="button"
+                  disabled={loggingOut}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowLogoutModal(true);
+                  }}
+                  className="inline-flex items-center justify-center h-9 w-32 text-xs font-mono uppercase tracking-widest rounded-lg bg-[#D93F45] text-white font-semibold transition-colors duration-200 hover:bg-[#C2343A] disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
         </>

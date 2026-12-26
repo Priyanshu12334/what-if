@@ -26,6 +26,9 @@ const Home = () => {
   const [streak, setStreak] = useState(0);
   const [loading, setLoading] = useState(() => getCachedData(cacheKey) === undefined);
   const [voting, setVoting] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  const [animFade, setAnimFade] = useState(true);
+  const [animProgress, setAnimProgress] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -72,6 +75,18 @@ const Home = () => {
     setPoll(optimisticPoll);
     setCachedData(cacheKey, optimisticPoll);
     setSelectedOption(nextOption);
+    if (nextOption !== null) {
+      setAnimating(true);
+      setAnimFade(false);
+      setAnimProgress(optimisticPoll.results.options.map(() => 0));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setAnimProgress(optimisticPoll.results.options.map((o) => o.percentage));
+          setAnimFade(true);
+        });
+      });
+      setTimeout(() => setAnimating(false), 600);
+    }
     try {
       setVoting(true);
       setError('');
@@ -98,7 +113,7 @@ const Home = () => {
             {user?.name?.trim() ? `Hi, ${user.name.trim()}` : 'Hi'}
           </span>
           {!loading && (
-            <span className="shrink-0 whitespace-nowrap border border-white/[0.08] px-2.5 py-1 font-mono text-[11px] uppercase tracking-widest">
+            <span className="shrink-0 whitespace-nowrap border border-white/[0.08] px-2.5 py-1 font-mono rounded-[8px] text-[11px] uppercase tracking-widest">
               <span className="text-[#A1A1AA]">STREAK</span>{' '}
               <span className="text-[#f2a93b]">{streak}</span>{' '}
               <span className="text-[#A1A1AA]">{streak === 1 ? 'DAY' : 'DAYS'}</span>
@@ -158,20 +173,24 @@ const Home = () => {
                   disabled={voting}
                   aria-pressed={selectedOption === index}
                   onClick={() => castVote(index)}
-                  className={`daily-poll-gradient daily-poll-option block w-full border p-4 text-left transition ${selectedOption === index ? 'border-[#f2a93b] bg-[#f2a93b]/5' : 'border-white/[0.08] hover:border-white/20'}`}
+                  className={`daily-poll-gradient daily-poll-option block w-full border p-4 text-left transition overflow-hidden ${selectedOption === index ? 'border-[#f2a93b] bg-[#f2a93b]/5' : 'border-white/[0.08] hover:border-white/20'} ${animating && selectedOption === index ? 'scale-[0.98]' : ''}`}
                 >
                   <div className="mb-3 flex items-start justify-between gap-4">
                     <div className="flex min-w-0 flex-wrap items-center gap-3">
                       <span className="font-body text-sm text-[#F5F5F5]">{option.text}</span>
                       {selectedOption === index && <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b] hidden sm:inline">YOUR VOTE</span>}
                     </div>
-                    <span className="shrink-0 font-mono text-xs text-[#A1A1AA]">
-                      {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
-                    </span>
+                    {selectedOption !== null && (
+                      <span className={`shrink-0 font-mono text-xs text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${animating && !animFade ? 'opacity-0' : 'opacity-100'}`}>
+                        {poll.results.options[index].votes} votes · {poll.results.options[index].percentage}%
+                      </span>
+                    )}
                   </div>
-                  <div className="h-1 bg-[#F5F5F5]/10">
-                    <div className="h-full bg-[#f2a93b] transition-[width] duration-300" style={{ width: `${poll.results.options[index].percentage}%` }} />
-                  </div>
+                  {selectedOption !== null && (
+                    <div className="h-1 bg-[#F5F5F5]/10">
+                      <div className="h-full bg-[#f2a93b] transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : poll.results.options[index].percentage)}%` }} />
+                    </div>
+                  )}
                 </button>
               ))}
             </div>

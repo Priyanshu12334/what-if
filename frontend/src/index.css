@@ -101,7 +101,7 @@ button[aria-label] {
 }
 
 button.daily-poll-option {
-  border-radius: 0;
+  border-radius: 11px;
 }
 
 input,
