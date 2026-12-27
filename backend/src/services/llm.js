@@ -20,7 +20,7 @@ const getRecentContext = async (prompt) => {
   }
 };
 
-const SYSTEM_PROMPT = 'Answer the specific What-If question using very simple everyday words. In Hinglish avoid heavy English words (no "geopolitical", "realignment", "curricula" etc.); write the way a friend would text. Never invent factual claims, studies, statistics, characters, or numbers. For questions about a movie, anime, show, or myth, follow its established rules and canon. Return only valid JSON with exactly the key whatMightHappen, a string. whatMightHappen: MAX 100 words, written as ONE or TWO short paragraphs. No headings, no "short term / medium term / long term" sections, no lists. Start with the direct answer, explain the main reason, end with one simple example. Write in the required language and script. If the request is unsafe, politely refuse in whatMightHappen and keep the same JSON shape.';
+const SYSTEM_PROMPT = 'Answer the specific What-If question using very simple everyday words. In Hinglish avoid heavy English words (no "geopolitical", "realignment", "curricula" etc.); write the way a friend would text. Never invent factual claims, studies, statistics, characters, or numbers. For questions about a movie, anime, show, or myth, follow its established rules and canon. Return only valid JSON with exactly the key whatMightHappen, a string. whatMightHappen: 2 to 3 short sentences, 40-50 words, simple and fun. Start directly with the answer, then give one concrete example. Do not repeat the question, do not say the same idea twice, and use might or could instead of certainty. No headings, no lists. Write in the required language and script. If the request is unsafe, politely refuse in whatMightHappen and keep the same JSON shape.';
 
 const hinglishPattern = /\b(?:kya|agar|toh|to|hota|hoga|hai|hain|nahi|nhi|jata|jaye|jaaye|kaise|kyun|kyu|mein|me|ka|ki|ke|ko|se|par|bhi|mar|gaya|gayab|karta|kare|ho|aur|tha|thi)\b/gi;
 
@@ -122,24 +122,44 @@ export const askWhatIf = async (prompt) => {
     }
 
     const answerWords = countWords(reply.whatMightHappen);
-    if (answerWords > 110 && !lengthRetried) {
+    if (answerWords > 60 && !lengthRetried) {
       lengthRetried = true;
-      retryLengthInstruction = 'Too long. Rewrite in under 100 words.';
+      retryLengthInstruction = 'Too long. Rewrite in 2 to 3 short sentences (40-50 words), simple and fun.';
       continue;
     }
 
-    if (countWords(reply.whatMightHappen) > 110) {
-      reply.whatMightHappen = truncateToLastSentence(reply.whatMightHappen, 110);
+    if (countWords(reply.whatMightHappen) > 60) {
+      reply.whatMightHappen = truncateToLastSentence(reply.whatMightHappen, 60);
     }
 
     return reply;
   }
 };
 
+const keepFirstTwoSentences = (text) => {
+  const sentences = text.trim().match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [];
+  return sentences.slice(0, 2).join(' ').replace(/\s+/g, ' ').trim();
+};
+
 export const generateDaily = async (questionText) => {
   let lastError;
+  let retryTooLong = false;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
+      const messages = [
+        {
+          role: 'system',
+          content: 'Return only valid JSON with exactly this shape: {"options":["...","...","...","..."],"explanation":"..."}. Give exactly 4 short plausible outcomes, each no more than 8 words; one option may be "Nothing noticeable". For explanation: pick the most realistic option and write max 2 short sentences (about 30 words total) in simple English. Sentence 1 must clearly support that option in different words without quoting or repeating the exact option text or using phrases like "matching ...". Sentence 2 gives one simple example using "might" or "could". Fix grammar, no filler, and no made-up facts, numbers, or studies. No markdown or extra keys.'
+        }
+      ];
+      if (retryTooLong) {
+        messages.push({
+          role: 'system',
+          content: 'Your previous explanation was over 40 words. Rewrite the explanation in max 2 short sentences (about 30 words total), simple English.'
+        });
+      }
+      messages.push({ role: 'user', content: questionText });
+
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -148,13 +168,7 @@ export const generateDaily = async (questionText) => {
         },
         body: JSON.stringify({
           model: process.env.GROQ_MODEL,
-          messages: [
-            {
-              role: 'system',
-              content: 'Return only valid JSON with exactly this shape: {"options":["...","...","...","..."],"explanation":"..."}. Give exactly 4 short plausible outcomes, each no more than 8 words; one option may be "Nothing noticeable". Write the explanation naturally in 2-3 crisp sentences in plain English, with no filler and none of these words: however, overall, ultimately, it depends. Explain the most likely outcome naturally without echoing any exact option label in quotes or using phrases like matching "..." or matches "...". Include one concrete real-world example (using might or could; never invent numbers, studies, or past events) and one unexpected twist. Be direct and confident without claiming certainty about the hypothetical. No markdown or extra keys.'
-            },
-            { role: 'user', content: questionText }
-          ],
+          messages,
           temperature: 0.3,
           max_completion_tokens: 1500,
           reasoning_effort: 'low'
@@ -184,9 +198,17 @@ export const generateDaily = async (questionText) => {
         typeof result.explanation !== 'string' ||
         !result.explanation.trim()
       ) throw new Error('Daily prediction must include four non-empty options and an explanation.');
+      let explanation = result.explanation.trim();
+      if (countWords(explanation) > 40) {
+        if (attempt === 0) {
+          retryTooLong = true;
+          continue;
+        }
+        explanation = keepFirstTwoSentences(explanation);
+      }
       return {
         options: options.map((text) => ({ text: text.trim() })),
-        explanation: result.explanation.trim()
+        explanation
       };
     } catch (error) {
       lastError = error;

@@ -22,9 +22,8 @@ const AskBox = () => {
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
-    const isLaptop = window.matchMedia('(min-width: 768px)').matches;
-    const minHeight = isLaptop ? 120 : 88;
-    const maxHeight = isLaptop ? 260 : 180;
+    const minHeight = 100;
+    const maxHeight = 140;
     el.style.height = 'auto';
     const nextHeight = Math.min(Math.max(el.scrollHeight, minHeight), maxHeight);
     el.style.height = `${nextHeight}px`;
@@ -74,10 +73,10 @@ const AskBox = () => {
             onChange={(e) => setUserText(e.target.value)}
             onKeyDown={handleKeyDown}
             style={{ textIndent: prefixWidth ? `${prefixWidth}px` : undefined }}
-            className="w-full min-h-[88px] max-h-[180px] md:min-h-[120px] md:max-h-[260px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words"
+            className="w-full min-h-[100px] max-h-[140px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words"
           />
         </div>
-        <div className="flex items-center justify-between mt-3">
+        <div className="flex items-center justify-between mt-7 md:mt-10">
           <button
             type="submit"
             disabled={!userText.trim()}

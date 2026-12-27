@@ -76,7 +76,7 @@ const History = () => {
             RECENT
           </span>
           <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#F5F5F5] whitespace-nowrap">
-            Recent questions
+            Your past what-ifs
           </h1>
         </div>
         {history.length > 0 && (

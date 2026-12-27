@@ -185,7 +185,7 @@ const Home = () => {
                   One question for everyone, every day. Lock in your answer to see what might happen.
                 </span>
                 <span className={`col-start-1 row-start-1 ${!hasVoted ? 'invisible' : ''}`} aria-hidden={!hasVoted}>
-                  You&apos;re in! Come back tomorrow for a new question.
+                  Vote locked! Come back tomorrow for a new question.
                 </span>
               </p>
             )}
@@ -248,9 +248,15 @@ const Home = () => {
                   type="button"
                   disabled={selectedOption === null || voting}
                   onClick={lockInVote}
-                  className="inline-flex items-center justify-center h-[40px] sm:h-[36px] px-[14px] py-0 !rounded-[8px] bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-[11px] uppercase tracking-widest font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-grid place-items-center whitespace-nowrap h-[40px] sm:h-[36px] px-[14px] py-0 !rounded-[8px] bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-[11px] uppercase tracking-widest font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  Lock in my vote
+                  <span className={`col-start-1 row-start-1 ${voting ? 'invisible' : ''}`} aria-hidden={voting}>
+                    Lock in my vote
+                  </span>
+                  <span className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-2 ${voting ? '' : 'invisible'}`} aria-hidden={!voting}>
+                    <span className="w-[14px] h-[14px] rounded-full border-2 border-[#000000]/30 border-t-[#000000] animate-spin" aria-hidden="true" />
+                    Locking...
+                  </span>
                 </button>
                 <span className="font-body text-xs text-[#A1A1AA]">
                   You can&apos;t change it later.
@@ -276,7 +282,7 @@ const Home = () => {
             </p>
           </div>
 
-          <section className="mt-4 border border-white/[0.08] p-[20px] sm:mt-0 md:mt-4">
+          <section className="mt-[28px] sm:mt-[40px] border border-white/[0.08] p-[20px]">
             <h2 className="font-mono text-xs font-medium uppercase tracking-widest text-[#f2a93b]">
               WHAT MIGHT HAPPEN
             </h2>

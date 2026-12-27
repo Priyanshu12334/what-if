@@ -38,9 +38,8 @@ const Ask = () => {
   useEffect(() => {
     const el = inputRef.current;
     if (!el) return;
-    const isLaptop = window.matchMedia('(min-width: 768px)').matches;
-    const minHeight = isLaptop ? 120 : 88;
-    const maxHeight = isLaptop ? 260 : 180;
+    const minHeight = 100;
+    const maxHeight = 140;
     el.style.height = 'auto';
     const nextHeight = Math.min(Math.max(el.scrollHeight, minHeight), maxHeight);
     el.style.height = `${nextHeight}px`;
@@ -80,7 +79,7 @@ const Ask = () => {
     setLastQuestion(questionText);
     setUserText('');
     if (inputRef.current) {
-      inputRef.current.style.height = `${window.matchMedia('(min-width: 768px)').matches ? 120 : 88}px`;
+      inputRef.current.style.height = '100px';
       inputRef.current.style.overflowY = 'hidden';
       inputRef.current.focus();
     }
@@ -121,13 +120,13 @@ const Ask = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-16 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-8 mb-12 gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between pb-8 mb-8 gap-4">
         <div>
           <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
-            ASK ANY WHAT-IF WITH AI
+            ASK AI
           </span>
           <h1 className="font-heading page-title font-bold text-[#F5F5F5]">
-            Ask your own what-if
+            What&apos;s your what-if?
           </h1>
         </div>
         <div className="font-mono text-xs text-[#A1A1AA]">
@@ -146,7 +145,7 @@ const Ask = () => {
           >
             <div className="pointer-events-none absolute left-4 top-3 flex items-baseline gap-2 md:left-5 md:top-4">
               <span ref={prefixRef} className="select-none font-heading text-base font-medium leading-7 text-[#ece8df]/90 whitespace-pre">What if</span>
-              {!userText && <span className="text-sm leading-7 text-[#A1A1AA]/60 md:text-base">Write your scenario…</span>}
+              {!userText && <span className="text-sm leading-7 text-[#A1A1AA]/60 md:text-base">gravity stopped for 5 seconds?</span>}
             </div>
             <textarea
               ref={inputRef}
@@ -157,7 +156,7 @@ const Ask = () => {
               onChange={(e) => setUserText(e.target.value)}
               onKeyDown={handleKeyDown}
               style={{ textIndent: prefixWidth ? `${prefixWidth}px` : undefined }}
-              className="w-full min-h-[88px] max-h-[180px] md:min-h-[120px] md:max-h-[260px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words"
+              className="w-full min-h-[100px] max-h-[140px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words"
             />
           </div>
           <div className="mt-3 text-right font-mono text-xs text-[#A1A1AA] tracking-widest">

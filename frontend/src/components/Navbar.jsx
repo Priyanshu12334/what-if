@@ -173,7 +173,7 @@ const Navbar = () => {
             <div className="flex items-center gap-4 sm:gap-6">
               <Link
                 to="/login"
-                className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA] hover:text-[#F5F5F5] transition"
+                className="font-mono text-xs uppercase tracking-widest text-white hover:text-[#f2a93b] transition"
               >
                 Login
               </Link>

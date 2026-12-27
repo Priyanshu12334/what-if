@@ -193,7 +193,7 @@ const Category = () => {
       <AskBox />
 
       <div className="mt-16 pt-8">
-        <p className="font-mono text-xs text-[#A1A1AA] tracking-wider">
+        <p className="font-mono text-xs text-[#A1A1AA] tracking-wider text-center">
           Fan-made speculation. Not affiliated with any studio, publisher or franchise.
         </p>
       </div>
