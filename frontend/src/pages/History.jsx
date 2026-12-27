@@ -19,6 +19,7 @@ const History = () => {
   const [deletingId, setDeletingId] = useState(null);
   const [clearing, setClearing] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     fetchHistory();
@@ -136,8 +137,9 @@ const History = () => {
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
-          {history.map((item) => {
+        <>
+          <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+            {(showAll ? history : history.slice(0, 5)).map((item) => {
             const isExpanded = expandedId === item._id;
             return (
               <div key={item._id} className="recent-row-gradient">
@@ -149,7 +151,7 @@ const History = () => {
                     className="min-w-0 flex-1 text-left focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f2a93b] rounded-none cursor-pointer"
                   >
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-heading text-base md:text-xl font-medium text-[#F5F5F5] transition">
+                      <h3 className="font-heading text-sm md:text-lg font-medium text-[#F5F5F5] transition">
                         {item.prompt}
                       </h3>
                       <span className="font-mono text-xs text-[#A1A1AA] mt-2 block tracking-widest">
@@ -219,8 +221,20 @@ const History = () => {
                 </div>
               </div>
             );
-          })}
-        </div>
+            })}
+          </div>
+          {history.length > 5 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="bg-transparent border-0 p-0 font-mono text-xs uppercase tracking-widest text-[#f2a93b] hover:text-[#f6be66] transition cursor-pointer"
+              >
+                {showAll ? 'Show less' : 'Show more'}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -252,9 +252,6 @@ const Navbar = () => {
           }}
         >
           <div className="modal-card border border-white/[0.08] bg-[#0D0D0D] p-6 sm:p-8 max-w-md w-full text-left relative">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
-              CONFIRM LOGOUT
-            </span>
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#F5F5F5] mb-3">
               Are you sure you want to logout?
             </h2>
@@ -266,7 +263,7 @@ const Navbar = () => {
                 type="button"
                 disabled={loggingOut}
                 onClick={() => setShowLogoutModal(false)}
-                className="border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-lg border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 No, Cancel
               </button>
@@ -274,7 +271,7 @@ const Navbar = () => {
                 type="button"
                 disabled={loggingOut}
                 onClick={confirmLogout}
-                className="bg-[#e5484d] hover:bg-[#e64046] text-white px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="rounded-lg bg-[#e5484d] hover:bg-[#e64046] text-white px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Yes, Logout
               </button>
