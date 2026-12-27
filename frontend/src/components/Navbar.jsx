@@ -258,22 +258,22 @@ const Navbar = () => {
             <p className="font-body text-sm text-[#A1A1AA] mb-8 leading-relaxed">
               You will need to sign in again to record answers or ask what-if questions.
             </p>
-            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
                 disabled={loggingOut}
                 onClick={() => setShowLogoutModal(false)}
-                className="rounded-lg border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center h-9 py-0 w-full rounded-lg border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5]/80 hover:text-[#F5F5F5] px-5 font-body text-[11px] uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                No, Cancel
+                Cancel
               </button>
               <button
                 type="button"
                 disabled={loggingOut}
                 onClick={confirmLogout}
-                className="rounded-lg bg-[#e5484d] hover:bg-[#e64046] text-white px-5 py-2.5 font-body text-xs uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center h-9 py-0 w-full rounded-lg bg-[#e5484d] hover:bg-[#e64046] text-white px-5 font-body text-[11px] uppercase tracking-widest font-semibold transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Yes, Logout
+                Logout
               </button>
             </div>
           </div>

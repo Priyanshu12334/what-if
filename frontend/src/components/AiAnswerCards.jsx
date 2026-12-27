@@ -1,4 +1,4 @@
-const AiAnswerCards = ({ reply }) => {
+const AiAnswerCards = ({ reply, textSizeClass = 'text-base' }) => {
   if (!reply) return null;
 
   let answer = reply;
@@ -26,7 +26,7 @@ const AiAnswerCards = ({ reply }) => {
           <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
             {title}
           </span>
-          <p className="w-full max-w-none font-body font-normal text-base leading-relaxed text-[#F5F5F5]/85 whitespace-pre-line">
+          <p className={`w-full max-w-none font-body font-normal ${textSizeClass} leading-relaxed text-[#F5F5F5]/85 whitespace-pre-line`}>
             {content.replace(/^[:\s-]+/, '').trim()}
           </p>
         </div>

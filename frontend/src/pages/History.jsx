@@ -215,7 +215,7 @@ const History = () => {
                 >
                   <div className="overflow-hidden">
                     <div className="px-3 sm:px-4 pb-5 pt-4 border-t border-white/[0.08]">
-                      <AiAnswerCards reply={item.aiReply || 'No simulation reply recorded.'} />
+                      <AiAnswerCards reply={item.aiReply || 'No simulation reply recorded.'} textSizeClass="text-sm" />
                     </div>
                   </div>
                 </div>
