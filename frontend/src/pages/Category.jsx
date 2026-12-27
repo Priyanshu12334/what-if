@@ -194,7 +194,7 @@ const Category = () => {
 
       <div className="mt-16 pt-8">
         <p className="font-mono text-xs text-[#A1A1AA] tracking-wider text-center">
-          Fan-made speculation. Not affiliated with any studio, publisher or franchise.
+          Independent fan-made project. Not affiliated with any studio or franchise.
         </p>
       </div>
     </div>

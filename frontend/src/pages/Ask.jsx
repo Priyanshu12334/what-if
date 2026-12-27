@@ -71,7 +71,7 @@ const Ask = () => {
 
   const submitQuestion = async (question) => {
     const trimmed = question.trim();
-    if (!trimmed || !isValidated) return;
+    if (!trimmed || !isValidated || remaining === 0) return;
     const questionText = trimmed.replace(/^what\s*if\b\s*/i, '').trim();
     const fullPrompt = /^what\s*if\b/i.test(trimmed) ? trimmed : `What if ${trimmed}`;
     if (fullPrompt.length > 200) return;
@@ -95,7 +95,11 @@ const Ask = () => {
     } catch (err) {
       updateFromAskResponse(err.response?.data);
       setUserText(questionText);
-      setError(err.response?.data?.error || err.response?.data?.message || err.message || 'Something went wrong. Please try again.');
+      if (err.response?.status === 429 || err.response?.data?.remaining === 0) {
+        setError('');
+      } else {
+        setError(err.response?.data?.error || err.response?.data?.message || err.message || 'Something went wrong. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
@@ -140,8 +144,8 @@ const Ask = () => {
             YOUR SCENARIO
           </label>
           <div
-            onClick={() => inputRef.current?.focus()}
-            className="ask-input-gradient relative border border-white/20 bg-transparent focus-within:border-[#f2a93b] transition cursor-text"
+            onClick={() => remaining !== 0 && inputRef.current?.focus()}
+            className={`ask-input-gradient relative border border-white/20 bg-transparent focus-within:border-[#f2a93b] transition ${remaining === 0 ? 'cursor-not-allowed opacity-60' : 'cursor-text'}`}
           >
             <div className="pointer-events-none absolute left-4 top-3 flex items-baseline gap-2 md:left-5 md:top-4">
               <span ref={prefixRef} className="select-none font-heading text-base font-medium leading-7 text-[#ece8df]/90 whitespace-pre">What if</span>
@@ -152,11 +156,12 @@ const Ask = () => {
               rows={1}
               maxLength={192}
               aria-label="Write your scenario"
+              disabled={remaining === 0}
               value={userText}
               onChange={(e) => setUserText(e.target.value)}
               onKeyDown={handleKeyDown}
               style={{ textIndent: prefixWidth ? `${prefixWidth}px` : undefined }}
-              className="w-full min-h-[100px] max-h-[140px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words"
+              className="w-full min-h-[100px] max-h-[140px] overflow-x-hidden bg-transparent text-[#F5F5F5] text-base md:text-lg focus:outline-none font-body resize-none leading-7 px-4 py-3 md:px-5 md:py-4 m-0 border-0 outline-none rounded-none break-words disabled:cursor-not-allowed"
             />
           </div>
           <div className="mt-3 text-right font-mono text-xs text-[#A1A1AA] tracking-widest">
@@ -164,7 +169,7 @@ const Ask = () => {
           </div>
         </div>
 
-        {error && (
+        {error && remaining !== 0 && (
           <div className="mt-4 p-4 text-xs font-mono tracking-widest text-red-400 border border-white/[0.08] bg-[#0A0A0A]">
             {error}
           </div>
@@ -190,9 +195,14 @@ const Ask = () => {
           {loading ? (
             <Skeleton className="h-24 w-full" />
           ) : result && (
-            <div ref={answerRef}>
-              <AiAnswerCards reply={result} />
-            </div>
+            <>
+              <div ref={answerRef}>
+                <AiAnswerCards reply={result} />
+              </div>
+              <p className="mt-6 font-mono text-xs text-[#A1A1AA] tracking-wider text-center">
+                AI-generated hypothetical. Not factual or predictive.
+              </p>
+            </>
           )}
         </div>
       )}

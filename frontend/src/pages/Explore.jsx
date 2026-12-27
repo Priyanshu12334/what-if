@@ -288,8 +288,8 @@ const Explore = () => {
           ))}
         </div>
       )}
-      <p className="mt-8 text-center font-body text-xs text-[#A1A1AA]">
-        Visuals are for illustrative purposes only. WHAT IF? is an independent fan-made project and is not affiliated with any studio or franchise.
+      <p className="mt-8 font-mono text-xs text-[#A1A1AA] tracking-wider text-center">
+        Independent fan-made project. Not affiliated with any studio or franchise.
       </p>
     </div>
   );

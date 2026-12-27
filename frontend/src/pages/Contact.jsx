@@ -68,15 +68,15 @@ const Contact = () => {
               <input className={`${fieldClass} h-11`} type="text" name="subject" required maxLength={150} />
             </label>
             <label className="block font-mono text-[11px] uppercase tracking-widest text-[#A1A1AA]">
-              Feedback type
-              <select className={`${fieldClass} h-11`} name="feedback_type" defaultValue="General Feedback" required>
-                <option>General Feedback</option>
+              Category
+              <select className={`${fieldClass} h-11`} name="feedback_type" defaultValue="Feedback" required>
+                <option>Feedback</option>
                 <option>Suggestion</option>
                 <option>Bug Report</option>
               </select>
             </label>
             <label className="block font-mono text-[11px] uppercase tracking-widest text-[#A1A1AA]">
-              Feedback / Message
+              Message
               <textarea className={`${fieldClass} min-h-[100px] resize-none`} name="message" rows={4} required maxLength={5000} />
             </label>
             <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -104,7 +104,7 @@ const Contact = () => {
               <ContactIcon><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></ContactIcon>
               <span className="break-all">suyalpriyanshu2@gmail.com</span>
             </a>
-            <a href="https://portfolio-ten-blond-87.vercel.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 font-body text-sm text-[#F5F5F5]/75 transition hover:text-[#f2a93b] hover:underline">
+            <a href="https://portfolio-ten-blond-87.vercel.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 font-body text-sm text-[#F5F5F5]/75 transition hover:text-[#f2a93b]">
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />

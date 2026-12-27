@@ -84,7 +84,7 @@ const History = () => {
             type="button"
             onClick={() => setShowClearConfirm(true)}
             disabled={clearing}
-            className="shrink-0 whitespace-nowrap font-mono text-xs uppercase tracking-widest text-[#F06469] hover:text-[#D94B52] focus:text-[#ee6a6e] transition-colors duration-200 disabled:opacity-50"
+            className="mb-1.5 sm:mb-3 shrink-0 whitespace-nowrap font-mono text-xs uppercase tracking-widest text-[#F06469] hover:text-[#D94B52] focus:text-[#ee6a6e] transition-colors duration-200 disabled:opacity-50"
           >
             {clearing ? 'Clearing…' : 'Clear All'}
           </button>
