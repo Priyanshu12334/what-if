@@ -115,7 +115,7 @@ const Register = () => {
         Create your account
       </h1>
       <p className="font-body text-sm text-[#A1A1AA] mb-6 text-center">
-        Join to vote on daily what-ifs.
+        Vote on daily what-ifs and join the community
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">

@@ -3,6 +3,38 @@ import { Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 
+const getLoginErrorMessage = (err) => {
+  const status = err?.response?.status;
+  const serverError = err?.response?.data?.error;
+
+  if (status === 429) {
+    return typeof serverError === 'string' && serverError
+      ? serverError
+      : 'Too many sign-in attempts. Please try again later.';
+  }
+
+  if (
+    status === 401 ||
+    (status === 400 && typeof serverError === 'string' && /invalid credentials/i.test(serverError))
+  ) {
+    return 'Invalid email or password. Please try again.';
+  }
+
+  if (status >= 500) {
+    return 'The server is having trouble. Please try again shortly.';
+  }
+
+  if (err?.code === 'ECONNABORTED' || err?.code === 'ETIMEDOUT') {
+    return 'The server is taking too long to respond. Please try again.';
+  }
+
+  if (!err?.response || err?.code === 'ERR_NETWORK') {
+    return 'Could not connect to the server. Check your connection and try again.';
+  }
+
+  return 'Something went wrong while signing in. Please try again.';
+};
+
 const Login = () => {
   const { user, login } = useAuth();
   const location = useLocation();
@@ -65,18 +97,19 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setError('');
     setLoading(true);
     slowMsgTimerRef.current = setTimeout(() => {
       setShowSlowMsg(true);
     }, 5000);
     try {
-      await login(email, password);
+      await login(email, password, { timeout: 30000 });
       clearSlowMsgTimer();
       navigate('/daily');
     } catch (err) {
       clearSlowMsgTimer();
-      setError(err.response?.data?.error || 'Invalid credentials. Please try again.');
+      setError(getLoginErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -92,7 +125,7 @@ const Login = () => {
         Welcome back
       </h1>
       <p className="font-body text-sm text-[#A1A1AA] mb-6 text-center">
-        Sign in to explore what-if scenarios.
+        Sign in to explore what-if scenarios
       </p>
 
       {registered && (

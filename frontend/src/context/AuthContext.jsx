@@ -17,8 +17,8 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('auth:session-expired', handleSessionExpired);
   }, []);
 
-  const login = async (email, password) => {
-    const { data } = await api.post('/auth/login', { email, password });
+  const login = async (email, password, config) => {
+    const { data } = await api.post('/auth/login', { email, password }, config);
     localStorage.setItem('token', data.token);
     localStorage.setItem('user', JSON.stringify(data.user));
     setUser(data.user);
