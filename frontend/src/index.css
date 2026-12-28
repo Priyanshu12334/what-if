@@ -96,10 +96,6 @@ a[class*="justify-center"] {
   border-radius: 50px;
 }
 
-button[aria-label] {
-  border-radius: 50%;
-}
-
 button.daily-poll-option {
   border-radius: 8px;
 }

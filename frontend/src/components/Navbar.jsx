@@ -135,6 +135,9 @@ const Navbar = () => {
                 <Link to="/daily" className={navLinkClass('/daily')}>
                   Daily
                 </Link>
+                <Link to="/community" className={navLinkClass('/community')}>
+                  Community
+                </Link>
                 <Link to="/categories" className={navLinkClass('/categories')}>
                   Categories
                 </Link>
@@ -172,6 +175,12 @@ const Navbar = () => {
           ) : (
             <div className="flex items-center gap-4 sm:gap-6">
               <Link
+                to="/community"
+                className={navLinkClass('/community')}
+              >
+                Community
+              </Link>
+              <Link
                 to="/login"
                 className="font-mono text-xs uppercase tracking-widest text-white hover:text-[#f2a93b] transition"
               >
@@ -208,6 +217,7 @@ const Navbar = () => {
               <div className="flex min-h-full flex-col items-center justify-center gap-2">
                 {[
                   ['/daily', 'Daily'],
+                  ['/community', 'Community'],
                   ['/categories', 'Categories'],
                   ['/ask', 'Ask AI'],
                   ['/history', 'Recent'],

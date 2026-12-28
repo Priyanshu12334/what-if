@@ -4,6 +4,7 @@ import authRoutes from './routes/authRoutes.js';
 import dailyRoutes from './routes/dailyRoutes.js';
 import askRoutes from './routes/askRoutes.js';
 import exploreRoutes from './routes/exploreRoutes.js';
+import communityRoutes from './routes/communityRoutes.js';
 
 const app = express();
 
@@ -23,5 +24,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/daily', dailyRoutes);
 app.use('/api/ask', askRoutes);
 app.use('/api/categories', exploreRoutes);
+app.use('/api/community', communityRoutes);
 
 export default app;

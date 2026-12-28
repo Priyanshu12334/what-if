@@ -13,6 +13,7 @@ import History from './pages/History';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Contact from './pages/Contact';
+import Community from './pages/Community';
 
 const LegacyCategoryRedirect = () => {
   const { slug } = useParams();
@@ -48,6 +49,7 @@ const App = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/community" element={<Community />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/daily" element={<Home />} />
                 <Route path="/home" element={<Navigate to="/daily" replace />} />
