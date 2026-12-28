@@ -481,36 +481,29 @@ const Community = () => {
       </section>
 
       {loadError && (
-        <div className="border-b border-white/[0.08] px-4 sm:px-5 py-4 font-body text-sm text-red-400">
-          <p>{loadError}</p>
+        <div className="border-b border-white/[0.08] px-4 sm:px-5 py-4 font-body text-sm text-red-400 text-center">
+          <p>Couldn't load posts.</p>
           <button
             type="button"
             onClick={() => fetchPosts(1, false)}
             className="mt-2 font-mono text-xs uppercase tracking-widest underline cursor-pointer"
           >
-            Try again
+            Retry
           </button>
         </div>
       )}
 
       {/* Feed */}
       {loading ? (
-        <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="px-4 sm:px-5 py-4 flex gap-3">
-              <Skeleton className="w-9 h-9 rounded-full shrink-0" />
-              <div className="flex-1 space-y-2.5">
-                <Skeleton className="h-3.5 w-32" />
-                <Skeleton className="h-5 w-11/12" />
-                <Skeleton className="h-4 w-44 mt-2" />
-              </div>
-            </div>
-          ))}
+        <div className="px-4 sm:px-5 py-16 text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
+            Loading posts...
+          </p>
         </div>
       ) : loadError ? null : posts.length === 0 ? (
         <div className="px-4 sm:px-5 py-16 text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
-            No questions yet. Be the first!
+            No posts yet. Be the first!
           </p>
         </div>
       ) : (
@@ -599,7 +592,8 @@ const Community = () => {
                         type="button"
                         aria-expanded={isExpanded}
                         onClick={() => toggleComments(post._id)}
-                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors text-[#A1A1AA] hover:bg-[#1D9BF0]/15 hover:text-[#1D9BF0]"
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors text-[#A1A1AA] [@media(hover:hover)]:hover:bg-[#1D9BF0]/15 [@media(hover:hover)]:hover:text-[#1D9BF0]"
                       >
                         <svg
                           aria-hidden="true"
@@ -621,7 +615,8 @@ const Community = () => {
                         type="button"
                         aria-label="Like"
                         onClick={() => handleLike(post._id)}
-                        className={`inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors ${post.liked ? 'text-[#F91880]' : 'text-[#A1A1AA]'} hover:bg-[#F91880]/10 hover:text-[#F91880]`}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className={`inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors ${post.liked ? 'text-[#F91880]' : 'text-[#A1A1AA]'} [@media(hover:hover)]:hover:bg-[#F91880]/10 [@media(hover:hover)]:hover:text-[#F91880]`}
                       >
                         <svg
                           aria-hidden="true"

@@ -173,39 +173,54 @@ const Navbar = () => {
               </button>
             </>
           ) : (
-            <div className="flex items-center gap-4 sm:gap-6">
-              <Link
-                to="/community"
-                className={navLinkClass('/community')}
+            <>
+              {/* Mobile Menu Button */}
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="md:hidden relative flex h-8 w-8 items-center justify-center bg-transparent text-[#FFFFFF] hover:text-[#FFFFFF] transition cursor-pointer"
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileMenuOpen}
               >
-                Community
-              </Link>
-              <Link
-                to="/login"
-                className="font-mono text-xs uppercase tracking-widest text-white hover:text-[#f2a93b] transition"
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] px-4 py-2 font-body text-xs uppercase tracking-widest font-semibold transition"
-              >
-                Register
-              </Link>
-            </div>
+                <span aria-hidden="true" className={`absolute left-1/2 top-1/2 h-px w-[18px] -translate-x-1/2 bg-current transition-transform duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${mobileMenuOpen ? 'translate-y-0 rotate-45' : '-translate-y-1'}`} />
+                <span aria-hidden="true" className={`absolute left-1/2 top-1/2 h-px w-[18px] -translate-x-1/2 bg-current transition-transform duration-[500ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${mobileMenuOpen ? 'translate-y-0 -rotate-45' : 'translate-y-1'}`} />
+              </button>
+
+              {/* Desktop Menu */}
+              <div className="hidden md:flex items-center gap-8">
+                <Link
+                  to="/community"
+                  className="font-mono text-xs uppercase tracking-widest border-b pb-1 border-transparent text-white hover:text-[#f2a93b] transition"
+                >
+                  Community
+                </Link>
+                <Link
+                  to="/login"
+                  className="font-mono text-xs uppercase tracking-widest border-b pb-1 border-transparent text-white hover:text-[#f2a93b] transition"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded-lg bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] px-4 py-2 font-body text-xs uppercase tracking-widest font-semibold transition"
+                >
+                  Register
+                </Link>
+              </div>
+            </>
           )}
         </div>
 
       </nav>
 
-      {user && (
+      {mobileMenuOpen && (
         <>
           <button
             type="button"
             aria-label="Close menu"
             tabIndex={mobileMenuOpen ? 0 : -1}
             onClick={() => setMobileMenuOpen(false)}
-            className={`fixed inset-0 z-30 bg-transparent sm:hidden ${mobileMenuOpen ? 'pointer-events-auto' : 'pointer-events-none'}`}
+            className="fixed inset-0 z-30 bg-transparent sm:hidden pointer-events-auto"
           />
           <div
             aria-hidden={!mobileMenuOpen}
@@ -215,40 +230,61 @@ const Navbar = () => {
           >
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div className="flex min-h-full flex-col items-center justify-center gap-2">
-                {[
-                  ['/daily', 'Daily'],
-                  ['/community', 'Community'],
-                  ['/categories', 'Categories'],
-                  ['/ask', 'Ask AI'],
-                  ['/history', 'Recent'],
-                  ['/contact', 'Contact']
-                ].map(([path, label]) => (
-                  <Link
-                    key={path}
-                    to={path}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`${mobileNavLinkClass(path)} w-full max-w-sm ${path === '/ask' ? '[word-spacing:-0.3em] whitespace-nowrap' : ''}`}
+                {user ? (
+                  [
+                    ['/daily', 'Daily'],
+                    ['/community', 'Community'],
+                    ['/categories', 'Categories'],
+                    ['/ask', 'Ask AI'],
+                    ['/history', 'Recent'],
+                    ['/contact', 'Contact']
+                  ].map(([path, label]) => (
+                    <Link
+                      key={path}
+                      to={path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`${mobileNavLinkClass(path)} w-full max-w-sm ${path === '/ask' ? '[word-spacing:-0.3em] whitespace-nowrap' : ''}`}
+                    >
+                      {label}
+                    </Link>
+                  ))
+                ) : (
+                  [
+                    ['/community', 'Community'],
+                    ['/login', 'Login'],
+                    ['/register', 'Register']
+                  ].map(([path, label]) => (
+                    <Link
+                      key={path}
+                      to={path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={path === '/register'
+                        ? 'inline-flex items-center justify-center w-40 h-11 !rounded-lg bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-xs uppercase tracking-widest font-semibold transition'
+                        : mobileNavLinkClass(path)}
+                    >
+                      {label}
+                    </Link>
+                  ))
+                )}
+              </div>
+            </div>
+            {user && (
+              <div className="mt-auto border-t border-white/[0.08] pt-4">
+                <div className="flex justify-center w-full">
+                  <button
+                    type="button"
+                    disabled={loggingOut}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setShowLogoutModal(true);
+                    }}
+                    className="inline-flex items-center justify-center h-9 w-32 text-xs font-mono uppercase tracking-widest rounded-lg bg-[#D93F45] text-white font-medium transition-colors duration-200 hover:bg-[#C2343A] disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {label}
-                  </Link>
-                ))}
+                    Logout
+                  </button>
+                </div>
               </div>
-            </div>
-            <div className="mt-auto border-t border-white/[0.08] pt-4">
-              <div className="flex justify-center w-full">
-                <button
-                  type="button"
-                  disabled={loggingOut}
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setShowLogoutModal(true);
-                  }}
-                  className="inline-flex items-center justify-center h-9 w-32 text-xs font-mono uppercase tracking-widest rounded-lg bg-[#D93F45] text-white font-medium transition-colors duration-200 hover:bg-[#C2343A] disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Logout
-                </button>
-              </div>
-            </div>
+            )}
           </div>
         </>
       )}

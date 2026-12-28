@@ -23,7 +23,8 @@ export default {
         heading: ['Roboto', 'sans-serif'],
         body: ['Roboto', 'sans-serif'],
         mono: ['"Roboto Mono"', 'monospace'],
-        serif: ['"Roboto Serif"', 'serif']
+        serif: ['"Roboto Serif"', 'serif'],
+        grotesk: ['"Space Grotesk"', 'sans-serif']
       },
       fontWeight: {
         normal: 400,

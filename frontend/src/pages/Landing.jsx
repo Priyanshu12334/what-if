@@ -69,28 +69,28 @@ const Landing = () => {
         )}
         <div aria-hidden="true" className="landing-hero-atmosphere absolute inset-0 z-[1]" />
         <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 sm:py-32 text-center">
-          <p className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] mb-4 text-center">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] mb-4 text-center animate-fade-up" style={{ animationDelay: '0s' }}>
             A NEW WHAT IF EVERY DAY
           </p>
 
-          <h1 className="font-heading text-5xl lg:text-7xl font-bold tracking-tight text-[#F5F5F5] text-center mb-6">
-            What if…?
+          <h1 className="font-grotesk text-6xl lg:text-8xl tracking-tight font-bold text-[#F5F5F5] text-center mb-6 animate-fade-up" style={{ animationDelay: '0.1s', fontFamily: '"Space Grotesk", sans-serif' }}>
+            What <span className="bg-gradient-to-r from-[#f6be66] to-[#f2a93b] bg-clip-text text-transparent drop-shadow-[0_0_6px_rgba(242,169,59,0.4)] pr-4">if…?</span>
           </h1>
 
-          <p className="mx-auto max-w-[42rem] font-body text-base sm:text-xl text-[#F5F5F5]/80 mb-10 leading-relaxed font-normal text-center">
-            A new question every day. Think through what could happen, share your answer, and see what the community thinks.
+          <p className="mx-auto max-w-[36rem] font-body text-base sm:text-xl text-[#F5F5F5]/80 mb-10 leading-relaxed font-normal text-center animate-fade-up" style={{ animationDelay: '0.2s' }}>
+            A new question every day. Vote, see what others think, and post your own what-ifs.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center animate-fade-up" style={{ animationDelay: '0.3s' }}>
             <Link
               to="/register"
-              className="inline-flex items-center justify-center gap-2 bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-xs uppercase tracking-widest font-semibold px-8 py-4 transition duration-200 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 w-56 h-11 sm:w-auto sm:h-auto bg-[#f2a93b] hover:bg-[#d9922b] text-[#000000] font-body text-xs uppercase tracking-widest font-semibold px-8 py-4 transition duration-200 cursor-pointer"
             >
               Get started
             </Link>
             <Link
               to="/login"
-              className="inline-flex items-center justify-center border border-white/[0.08] hover:border-white/[0.08] text-[#F5F5F5] hover:text-[#f2a93b] font-body text-xs uppercase tracking-widest font-semibold px-8 py-4 transition duration-200 cursor-pointer"
+              className="inline-flex items-center justify-center w-56 h-11 sm:w-auto sm:h-auto bg-white/10 border border-white/20 hover:bg-white/15 hover:border-white/[0.08] text-[#F5F5F5] hover:text-[#f2a93b] font-body text-xs uppercase tracking-widest font-semibold px-8 py-4 transition duration-200 cursor-pointer"
             >
               I have an account
             </Link>
