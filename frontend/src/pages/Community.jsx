@@ -27,6 +27,30 @@ const REACTIONS = [
   { key: 'laugh', emoji: '😂', label: 'Laugh' }
 ];
 
+const commentsCache = new Map();
+const COMMENTS_CACHE_PREFIX = 'communityComments:';
+
+const getCommentsCache = (postId) => {
+  if (commentsCache.has(postId)) return commentsCache.get(postId);
+  try {
+    const raw = localStorage.getItem(`${COMMENTS_CACHE_PREFIX}${postId}`);
+    if (raw === null) return undefined;
+    const comments = JSON.parse(raw);
+    if (Array.isArray(comments)) {
+      commentsCache.set(postId, comments);
+      return comments;
+    }
+  } catch {}
+  return undefined;
+};
+
+const setCommentsCache = (postId, comments) => {
+  commentsCache.set(postId, comments);
+  try {
+    localStorage.setItem(`${COMMENTS_CACHE_PREFIX}${postId}`, JSON.stringify(comments));
+  } catch {}
+};
+
 const formatRelativeTime = (dateValue) => {
   const diffSeconds = Math.max(0, Math.floor((Date.now() - new Date(dateValue).getTime()) / 1000));
   if (diffSeconds < 60) return `${diffSeconds}s`;
@@ -83,7 +107,10 @@ const Community = () => {
   const [openReportMenuPost, setOpenReportMenuPost] = useState(null);
   const [openReportMenuComment, setOpenReportMenuComment] = useState(null);
   const loadingTimer = useRef(null);
+  const likeRequestRef = useRef({});
+  const likeSeq = useRef(0);
   const [loadError, setLoadError] = useState('');
+  const [likeErrors, setLikeErrors] = useState({});
 
   const [userText, setUserText] = useState('');
   const [composerPlaceholder] = useState(
@@ -232,6 +259,23 @@ const Community = () => {
     }
   };
 
+  const persistLikeToCache = (postId, liked, likeCount) => {
+    try {
+      const raw = localStorage.getItem('communityPosts');
+      const cached = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(cached) && cached.length) {
+        localStorage.setItem(
+          'communityPosts',
+          JSON.stringify(
+            cached.map((p) =>
+              p._id === postId ? { ...p, liked, likeCount } : p
+            )
+          )
+        );
+      }
+    } catch {}
+  };
+
   const scrollToComposer = () => {
     window.scrollTo(0, 0);
     inputRef.current?.focus({ preventScroll: true });
@@ -275,19 +319,51 @@ const Community = () => {
       navigate('/login');
       return;
     }
+    const post = posts.find((p) => p._id === postId);
+    if (!post) return;
+
+    const requestId = ++likeSeq.current;
+    likeRequestRef.current[postId] = requestId;
+
+    const wasLiked = post.liked;
+    const nextLiked = !wasLiked;
+    const nextCount = Math.max(0, (post.likeCount ?? 0) + (nextLiked ? 1 : -1));
+
+    setLikeErrors((prev) => ({ ...prev, [postId]: undefined }));
+    setPosts((prev) =>
+      prev.map((p) =>
+        p._id === postId ? { ...p, liked: nextLiked, likeCount: nextCount } : p
+      )
+    );
+    persistLikeToCache(postId, nextLiked, nextCount);
+
+    setAnimatingLikeId(postId);
+    setTimeout(() => setAnimatingLikeId(null), 450);
+
     try {
-      setAnimatingLikeId(postId);
-      setTimeout(() => setAnimatingLikeId(null), 450);
       const { data } = await api.post(`/community/${postId}/react`);
+      if (likeRequestRef.current[postId] !== requestId) return;
       setPosts((prev) =>
-        prev.map((post) =>
-          post._id === postId
-            ? { ...post, liked: Boolean(data.liked), likeCount: data.likeCount ?? post.likeCount }
-            : post
+        prev.map((p) =>
+          p._id === postId
+            ? { ...p, liked: Boolean(data.liked), likeCount: data.likeCount ?? nextCount }
+            : p
         )
       );
+      persistLikeToCache(postId, Boolean(data.liked), data.likeCount ?? nextCount);
     } catch (err) {
-      setLoadError(err.response?.data?.error || err.message || 'Could not update like.');
+      if (likeRequestRef.current[postId] !== requestId) return;
+      setPosts((prev) =>
+        prev.map((p) =>
+          p._id === postId ? { ...p, liked: wasLiked, likeCount: post.likeCount ?? 0 } : p
+        )
+      );
+      persistLikeToCache(postId, wasLiked, post.likeCount ?? 0);
+      setLikeErrors((prev) => ({
+        ...prev,
+        [postId]: err.response?.data?.error || err.message || 'Could not update like.'
+      }));
+      setTimeout(() => setLikeErrors((prev) => ({ ...prev, [postId]: undefined })), 4000);
     }
   };
   const handleSharePost = async (postId) => {
@@ -350,25 +426,62 @@ const Community = () => {
     }
   };
 
+  const updateCommentsCache = (postId, updater) => {
+    const nextComments = updater(getCommentsCache(postId) ?? []);
+    setCommentsCache(postId, nextComments);
+    setCommentsByPost((prev) => ({ ...prev, [postId]: nextComments }));
+  };
+
   const fetchCommentsForPost = async (postId) => {
+    const cached = getCommentsCache(postId);
+    const hasCache = cached !== undefined;
+    const snapshot = cached ?? [];
+
+    if (hasCache) {
+      setCommentsByPost((prev) => ({ ...prev, [postId]: cached }));
+    }
+
     try {
-      setCommentsLoading((prev) => ({ ...prev, [postId]: true }));
+      if (!hasCache) {
+        setCommentsLoading((prev) => ({ ...prev, [postId]: true }));
+      }
       setCommentsLoadError((prev) => ({ ...prev, [postId]: '' }));
       const { data } = await api.get(`/community/${postId}/comments`);
-      setCommentsByPost((prev) => ({ ...prev, [postId]: Array.isArray(data) ? data : [] }));
       const comments = Array.isArray(data) ? data : [];
+      const current = getCommentsCache(postId) ?? [];
+      const currentIds = new Set(current.map((comment) => comment._id));
+      const added = current.filter(
+        (comment) => !snapshot.some((oldComment) => oldComment._id === comment._id)
+      );
+      const removedIds = new Set(
+        snapshot
+          .filter((comment) => !currentIds.has(comment._id))
+          .map((comment) => comment._id)
+      );
+      const merged = [
+        ...comments.filter((comment) => !removedIds.has(comment._id)),
+        ...added.filter((comment) =>
+          !comments.some((oldComment) => oldComment._id === comment._id)
+        ),
+      ];
+      setCommentsCache(postId, merged);
+      setCommentsByPost((prev) => ({ ...prev, [postId]: merged }));
       const commentReportedMap = {};
-      comments.forEach((c) => { if (c.reported) commentReportedMap[c._id] = true; });
+      merged.forEach((c) => { if (c.reported) commentReportedMap[c._id] = true; });
       if (Object.keys(commentReportedMap).length) {
         setReportedComments((prev) => ({ ...prev, ...commentReportedMap }));
       }
     } catch {
-      setCommentsLoadError((prev) => ({
-        ...prev,
-        [postId]: 'Could not load comments. Please try again.'
-      }));
+      if (!hasCache) {
+        setCommentsLoadError((prev) => ({
+          ...prev,
+          [postId]: 'Could not load comments. Please try again.'
+        }));
+      }
     } finally {
-      setCommentsLoading((prev) => ({ ...prev, [postId]: false }));
+      if (!hasCache) {
+        setCommentsLoading((prev) => ({ ...prev, [postId]: false }));
+      }
     }
   };
 
@@ -391,10 +504,7 @@ const Community = () => {
       setReplyingPostId(postId);
       setReplyErrorByPost((prev) => ({ ...prev, [postId]: '' }));
       const { data } = await api.post(`/community/${postId}/comments`, { text });
-      setCommentsByPost((prev) => ({
-        ...prev,
-        [postId]: [...(prev[postId] || []), data]
-      }));
+      updateCommentsCache(postId, (comments) => [...comments, data]);
       setPosts((prev) =>
         prev.map((post) =>
           post._id === postId
@@ -445,10 +555,9 @@ const Community = () => {
       setDeletingCommentId(commentId);
       setDeleteModalError('');
       await api.delete(`/community/comments/${commentId}`);
-      setCommentsByPost((prev) => ({
-        ...prev,
-        [postId]: (prev[postId] || []).filter((comment) => comment._id !== commentId)
-      }));
+      updateCommentsCache(postId, (comments) =>
+        comments.filter((comment) => comment._id !== commentId)
+      );
       setPosts((prev) =>
         prev.map((post) =>
           post._id === postId
@@ -769,7 +878,7 @@ const Community = () => {
                         aria-expanded={isExpanded}
                         onClick={() => toggleComments(post._id)}
                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors text-[#A1A1AA] [@media(hover:hover)]:hover:bg-[#1D9BF0]/15 [@media(hover:hover)]:hover:text-[#1D9BF0]"
+                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-[48px] px-2 !rounded-[16px] transition-colors text-[#A1A1AA] [@media(hover:hover)]:hover:bg-[#1D9BF0]/15 [@media(hover:hover)]:hover:text-[#1D9BF0]"
                       >
                         <svg
                           aria-hidden="true"
@@ -784,7 +893,7 @@ const Community = () => {
                         >
                           <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
-                        {(post.commentCount ?? 0) > 0 && <span>{post.commentCount}</span>}
+                        {(post.commentCount ?? 0) > 0 && <span className="tabular-nums">{post.commentCount}</span>}
                       </button>
 
                       <button
@@ -792,7 +901,7 @@ const Community = () => {
                         aria-label="Like"
                         onClick={() => handleLike(post._id)}
                         style={{ WebkitTapHighlightColor: 'transparent' }}
-                        className={`inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 !rounded-[16px] transition-colors ${post.liked ? 'text-[#F91880]' : 'text-[#A1A1AA]'} [@media(hover:hover)]:hover:bg-[#F91880]/10 [@media(hover:hover)]:hover:text-[#F91880]`}
+                        className={`inline-flex items-center justify-center gap-1.5 h-8 min-w-[48px] px-2 !rounded-[16px] transition-colors ${post.liked ? 'text-[#F91880]' : 'text-[#A1A1AA]'} [@media(hover:hover)]:hover:bg-[#F91880]/10 [@media(hover:hover)]:hover:text-[#F91880]`}
                       >
                         <svg
                           aria-hidden="true"
@@ -809,11 +918,16 @@ const Community = () => {
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                         </svg>
                         {(post.likeCount ?? 0) > 0 && (
-                          <span className={animatingLikeId === post._id ? 'animate-count-pop' : ''}>
+                          <span className={`tabular-nums ${animatingLikeId === post._id ? 'animate-count-pop' : ''}`}>
                             {post.likeCount}
                           </span>
                         )}
                       </button>
+                      {likeErrors[post._id] && (
+                        <span className="font-mono text-xs text-red-400 leading-none">
+                          {likeErrors[post._id]}
+                        </span>
+                      )}
                       <button
                         type="button"
                         aria-label="Share"
