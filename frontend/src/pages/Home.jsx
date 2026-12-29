@@ -16,9 +16,12 @@ const Home = () => {
   const [animFade, setAnimFade] = useState(true);
   const [animProgress, setAnimProgress] = useState(null);
   const [justVoted, setJustVoted] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const [yesterdayResult, setYesterdayResult] = useState(null);
+  const [yesterdayDismissed, setYesterdayDismissed] = useState(false);
+  const [yesterdayVisible, setYesterdayVisible] = useState(false);
   const [feedbackPct, setFeedbackPct] = useState(null);
   const feedbackRafRef = useRef(null);
-  const hasPlayedLoadAnimRef = useRef(false);
   const [error, setError] = useState('');
 
   const hasVoted = poll?.myVote !== null && poll?.myVote !== undefined;
@@ -41,30 +44,43 @@ const Home = () => {
 
   const voteFeedback = getVoteFeedback();
 
-  const playLoadBarFill = (options) => {
-    if (!options?.length || hasPlayedLoadAnimRef.current) return;
-    hasPlayedLoadAnimRef.current = true;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    setAnimating(true);
-    setAnimFade(true);
-    setAnimProgress(options.map(() => 0));
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setAnimProgress(options.map((o) => o.percentage));
-      });
-    });
-    setTimeout(() => setAnimating(false), 600);
-  };
-
   useEffect(() => {
-    if (poll?.myVote !== null && poll?.myVote !== undefined && poll.results?.options?.length) {
-      playLoadBarFill(poll.results.options);
-    }
     loadPoll();
     return () => {
       if (feedbackRafRef.current) cancelAnimationFrame(feedbackRafRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    const loadYesterday = async () => {
+      if (!user) return;
+      try {
+        const { data } = await api.get('/daily/yesterday');
+        if (!data.label || !data.date) {
+          setYesterdayDismissed(true);
+          return;
+        }
+        const dismissedKey = `daily:yesterday-dismissed:${user.id}:${data.date}`;
+        const stored = localStorage.getItem(dismissedKey);
+        if (stored === '1') {
+          setYesterdayDismissed(true);
+          return;
+        }
+        if (data.question && data.vote !== null && data.vote !== undefined) {
+          setYesterdayResult(data);
+          setYesterdayVisible(false);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              setYesterdayVisible(true);
+            });
+          });
+        } else {
+          setYesterdayDismissed(true);
+        }
+      } catch {}
+    };
+    loadYesterday();
+  }, [user]);
 
   const loadPoll = async () => {
     if (getCachedData(cacheKey) === undefined) setLoading(true);
@@ -74,9 +90,6 @@ const Home = () => {
       setPoll(data);
       setSelectedOption(data.myVote);
       setStreak(data.streak);
-      if (data?.myVote !== null && data?.myVote !== undefined && data.results?.options?.length) {
-        playLoadBarFill(data.results.options);
-      }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
@@ -105,7 +118,6 @@ const Home = () => {
       });
       setTimeout(() => setAnimating(false), 600);
       setJustVoted(true);
-      hasPlayedLoadAnimRef.current = true;
       const targetPct = data.results?.options?.[data.myVote]?.percentage;
       const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
       if (targetPct !== undefined && !reducedMotion) {
@@ -143,6 +155,23 @@ const Home = () => {
     }
   };
 
+  const handleShareDaily = async () => {
+    if (!poll) return;
+    const text = `${poll.question} What would you pick?`;
+    const url = `${window.location.origin}/daily`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'What If', text, url });
+      } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch {}
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-6 py-16">
       <div className={poll && !loading ? 'pb-0 mb-0' : 'pb-8 mb-8'}>
@@ -158,6 +187,46 @@ const Home = () => {
             </span>
           )}
         </div>
+
+        {yesterdayResult && !yesterdayDismissed && (
+          <div
+            className={`flex flex-col gap-[8px] mt-[16px] mb-[16px] px-[20px] py-[16px] bg-white/[0.02] border border-white/[0.04] rounded-md transition-all duration-300 ease-out ${yesterdayVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b]">
+                {yesterdayResult.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setYesterdayDismissed(true);
+                  localStorage.setItem(`daily:yesterday-dismissed:${user.id}:${yesterdayResult.date}`, '1');
+                }}
+                className="text-[#A1A1AA]/60 hover:text-[#F5F5F5] transition shrink-0"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="font-body text-xs text-[#F5F5F5]/80 leading-none">
+              {yesterdayResult.question}
+            </p>
+            {yesterdayResult.options[yesterdayResult.vote] && (
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-mono text-[10px] text-[#A1A1AA]/60">Your pick:</span>{' '}
+                  <span className="font-mono text-[10px] text-[#F5F5F5]">
+                    {yesterdayResult.options[yesterdayResult.vote].text}
+                  </span>
+                </div>
+                <span className={`font-mono text-[10px] shrink-0 whitespace-nowrap text-[#f2a93b]`}>
+                  {yesterdayResult.options[yesterdayResult.vote].rank === 1
+                    ? `Your pick won · #${yesterdayResult.options[yesterdayResult.vote].rank} · ${yesterdayResult.options[yesterdayResult.vote].percentage}%`
+                    : `Ranked #${yesterdayResult.options[yesterdayResult.vote].rank} · ${yesterdayResult.options[yesterdayResult.vote].percentage}%`}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {loading ? (
           <>
@@ -185,7 +254,7 @@ const Home = () => {
                   One question for everyone, every day. Lock in your answer to see what might happen.
                 </span>
                 <span className={`col-start-1 row-start-1 ${!hasVoted ? 'invisible' : ''}`} aria-hidden={!hasVoted}>
-                  Vote locked! Come back tomorrow for a new question.
+                  Vote locked! See where your pick ranks tomorrow.
                 </span>
               </p>
             )}
@@ -231,13 +300,13 @@ const Home = () => {
                           YOUR VOTE
                         </span>
                       )}
-                      <span className={`font-mono text-xs leading-none sm:leading-normal text-[#A1A1AA] transition-opacity duration-500 motion-reduce:transition-none ${!hasVoted ? 'invisible' : (animating && !animFade ? 'opacity-0' : 'opacity-100')}`}>
+                      <span className={`font-mono text-xs leading-none sm:leading-normal text-[#A1A1AA] transition-opacity duration-600 ease-out motion-reduce:transition-none ${!hasVoted ? 'invisible' : (animating && !animFade ? 'opacity-0' : 'opacity-100')}`}>
                         {hasVoted ? `${poll.results?.options?.[index]?.votes ?? 0} votes · ${poll.results?.options?.[index]?.percentage ?? 0}%` : '0 votes · 0%'}
                       </span>
                     </div>
                   </div>
                   <div className={`h-1 w-full bg-[#F5F5F5]/10 ${!hasVoted ? 'hidden' : ''}`}>
-                    <div className="h-full bg-[#f2a93b] rounded-full transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : (!hasVoted ? 0 : (poll.results?.options?.[index]?.percentage ?? 0)))}%` }} />
+                    <div className="h-full bg-[#f2a93b] rounded-full transition-[width] duration-600 ease-out motion-reduce:transition-none" style={{ width: `${(animating && animProgress ? animProgress[index] : (!hasVoted ? 0 : (poll.results?.options?.[index]?.percentage ?? 0)))}%` }} />
                   </div>
                 </button>
               ))}
@@ -270,8 +339,13 @@ const Home = () => {
               {voteFeedback}
             </p>
           )}
+          {shareCopied && (
+            <p className="mt-4 font-mono text-xs text-[#00ba7c] text-center">
+              Copied
+            </p>
+          )}
 
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-4">
+          <div className="flex items-center justify-between gap-2 pt-4">
             <p className="shrink-0 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
               <span className="text-[#f2a93b]">TOTAL VOTES</span> <span className="font-semibold text-[#F5F5F5]">{poll.results.totalVotes}</span>{' '}
               <span className="ml-2 inline-flex items-center gap-1.5 align-middle" aria-label="Live poll">
@@ -280,6 +354,30 @@ const Home = () => {
               </span>
               <span className="font-body text-xs normal-case tracking-normal text-[#A1A1AA]/50"></span>
             </p>
+            {hasVoted && (
+              <button
+                type="button"
+                onClick={handleShareDaily}
+                aria-label="Share"
+                className="inline-flex items-center gap-1.5 h-[36px] min-w-0 shrink-0 text-[#A1A1AA] transition [@media(hover:hover)]:hover:text-[#fff]"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M22 2 11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4z" />
+                </svg>
+                <span>Share</span>
+              </button>
+            )}
           </div>
 
           <section className="mt-[28px] sm:mt-[40px] border border-white/[0.08] p-[20px]">

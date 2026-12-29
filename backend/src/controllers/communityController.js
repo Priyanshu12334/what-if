@@ -186,6 +186,7 @@ export const getApprovedPosts = async (req, res) => {
       isOwner: Boolean(currentUserId && post.user?._id?.toString() === currentUserId),
       likeCount: new Set([...(post.likes || []), ...(post.reactions?.fire || []), ...(post.reactions?.mindblown || []), ...(post.reactions?.laugh || [])].map(String)).size,
       liked: Boolean(currentUserId && new Set([...(post.likes || []), ...(post.reactions?.fire || []), ...(post.reactions?.mindblown || []), ...(post.reactions?.laugh || [])].map(String)).has(currentUserId)),
+      reported: Boolean(currentUserId && new Set((post.reports || []).map(String)).has(currentUserId)),
       commentCount: commentCountByPost.get(post._id.toString()) || 0,
       createdAt: post.createdAt
     }));
@@ -362,6 +363,7 @@ export const getComments = async (req, res) => {
       authorId: comment.user?._id?.toString() || null,
       authorFirstName: comment.user?.name?.trim().split(/\s+/)[0] || 'Anonymous',
       isOwner: Boolean(currentUserId && comment.user?._id?.toString() === currentUserId),
+      reported: Boolean(currentUserId && new Set((comment.reports || []).map(String)).has(currentUserId)),
       createdAt: comment.createdAt
     }));
 

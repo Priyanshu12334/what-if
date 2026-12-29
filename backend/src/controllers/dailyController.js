@@ -6,6 +6,30 @@ const generations = new Map();
 
 const dateKey = (date) => date.toISOString().slice(0, 10);
 
+const istDateKey = (date = new Date()) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+const calculateRanks = (counts) => {
+  const indexed = counts.map((count, index) => ({ index, count }));
+  indexed.sort((a, b) => b.count - a.count);
+  const ranks = new Array(counts.length);
+  let currentRank = 1;
+  for (let i = 0; i < indexed.length; i += 1) {
+    if (i > 0 && indexed[i].count < indexed[i - 1].count) {
+      currentRank = i + 1;
+    }
+    ranks[indexed[i].index] = currentRank;
+  }
+  return ranks;
+};
+
 const createSeededRandom = (date) => {
   let seed = 2166136261;
   for (let index = 0; index < date.length; index += 1) {
@@ -167,10 +191,73 @@ const getPayload = async (question, userId) => {
   return payload;
 };
 
+export const getYesterdayResult = async (req, res) => {
+  try {
+    const past7Dates = [];
+    for (let i = 1; i <= 7; i += 1) {
+      past7Dates.push(istDateKey(new Date(Date.now() - i * 24 * 60 * 60 * 1000)));
+    }
+    const yesterdayDate = past7Dates[0];
+
+    const questions = await Question.find({ date: { $in: past7Dates } }).sort({ date: -1 });
+    if (!questions.length) {
+      return res.json({ question: null, vote: null, options: [], label: null, date: null });
+    }
+
+    const questionIds = questions.map(q => q._id);
+    const votes = await Vote.find({ user: req.user.id, question: { $in: questionIds } });
+    if (!votes.length) {
+      return res.json({ question: null, vote: null, options: [], label: null, date: null });
+    }
+
+    let selectedQuestion = null;
+    let selectedVote = null;
+    for (const q of questions) {
+      const vote = votes.find(v => v.question.toString() === q._id.toString());
+      if (vote) {
+        selectedQuestion = q;
+        selectedVote = vote;
+        break;
+      }
+    }
+
+    if (!selectedQuestion) {
+      return res.json({ question: null, vote: null, options: [], label: null, date: null });
+    }
+
+    const label = selectedQuestion.date === yesterdayDate ? 'YESTERDAY' : 'LAST VOTE';
+
+    const actualCounts = await Vote.aggregate([
+      { $match: { question: selectedQuestion._id } },
+      { $group: { _id: '$optionIndex', count: { $sum: 1 } } }
+    ]);
+    const actualCountByOption = new Map(actualCounts.map(({ _id, count }) => [_id, count]));
+    const actualVotes = selectedQuestion.options.map((_, index) => actualCountByOption.get(index) || 0);
+    const simulatedVotes = selectedQuestion.communityVotes || [0, 0, 0, 0];
+    const combinedVotes = simulatedVotes.map((count, index) => count + actualVotes[index]);
+    const percentages = getPercentages(combinedVotes);
+    const ranks = calculateRanks(combinedVotes);
+    res.json({
+      label,
+      date: selectedQuestion.date,
+      question: selectedQuestion.text,
+      vote: selectedVote.optionIndex,
+      options: selectedQuestion.options.map(({ text }, index) => ({
+        text,
+        votes: combinedVotes[index],
+        percentage: percentages[index],
+        rank: ranks[index]
+      }))
+    });
+  } catch (error) {
+    console.error(error.message, error.stack);
+    res.status(500).json({ message: "Could not load previous vote result." });
+  }
+};
+
 export const getDailyQuestion = async (req, res) => {
   try {
     const question = await getQuestionOfTheDay();
-    if (!question) return res.status(404).json({ message: 'No question found.' });
     res.json(await getPayload(await ensureCommunityVotes(question), req.user.id));
   } catch (error) {
     console.error(error.message, error.stack, error.groqResponseBody);

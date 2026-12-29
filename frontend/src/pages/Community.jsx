@@ -68,6 +68,7 @@ const Community = () => {
   const inputRef = useRef(null);
   const prefixRef = useRef(null);
   const replyRef = useRef(null);
+  const composerRef = useRef(null);
   const [prefixWidth, setPrefixWidth] = useState(0);
 
   const [posts, setPosts] = useState([]);
@@ -75,6 +76,13 @@ const Community = () => {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [showConnectingMessage, setShowConnectingMessage] = useState(false);
+  const [animatingLikeId, setAnimatingLikeId] = useState(null);
+  const [shareCopiedPostId, setShareCopiedPostId] = useState(null);
+  const [showFab, setShowFab] = useState(false);
+  const [openReportMenuPost, setOpenReportMenuPost] = useState(null);
+  const [openReportMenuComment, setOpenReportMenuComment] = useState(null);
+  const loadingTimer = useRef(null);
   const [loadError, setLoadError] = useState('');
 
   const [userText, setUserText] = useState('');
@@ -123,14 +131,69 @@ const Community = () => {
   }, [userText, prefixWidth]);
 
   useEffect(() => {
-    fetchPosts();
+    let cached = null;
+    try {
+      const raw = localStorage.getItem('communityPosts');
+      cached = raw ? JSON.parse(raw) : null;
+    } catch {}
+
+    if (cached?.length) {
+      setPosts(cached);
+      setLoading(false);
+      const cachedReported = {};
+      cached.forEach((p) => { if (p.reported) cachedReported[p._id] = true; });
+      if (Object.keys(cachedReported).length) {
+        setReportedPosts(cachedReported);
+      }
+    }
+
+    fetchPosts(1, false, Boolean(cached?.length));
   }, []);
 
-  const fetchPosts = async (pageNum = 1, append = false) => {
+  useEffect(() => {
+    if (loading) {
+      setShowConnectingMessage(false);
+      loadingTimer.current = setTimeout(() => setShowConnectingMessage(true), 5000);
+    } else {
+      clearTimeout(loadingTimer.current);
+      loadingTimer.current = null;
+      setShowConnectingMessage(false);
+    }
+    return () => clearTimeout(loadingTimer.current);
+  }, [loading]);
+
+  useEffect(() => {
+    const update = () => setShowFab(window.scrollY > 200);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [user]);
+
+  useEffect(() => {
+    const handleOutsideClick = (e) => {
+      let target = e.target;
+      let inside = false;
+      while (target && target !== document.documentElement) {
+        if (target.getAttribute && target.getAttribute('data-report-menu') === 'true') {
+          inside = true;
+          break;
+        }
+        target = target.parentElement;
+      }
+      if (!inside) {
+        setOpenReportMenuPost(null);
+        setOpenReportMenuComment(null);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const fetchPosts = async (pageNum = 1, append = false, background = false) => {
     try {
       if (append) {
         setLoadingMore(true);
-      } else {
+      } else if (!background) {
         setLoading(true);
       }
       setLoadError('');
@@ -143,18 +206,35 @@ const Community = () => {
       });
       setPage(pageNum);
       setHasMore(Boolean(data?.hasMore));
+      const reportedMap = {};
+      nextPosts.forEach((p) => { if (p.reported) reportedMap[p._id] = true; });
+      if (Object.keys(reportedMap).length) {
+        setReportedPosts((prev) => ({ ...prev, ...reportedMap }));
+      }
       if (typeof data?.remainingPosts === 'number') {
         setRemainingPosts(data.remainingPosts);
       }
+      if (!append) {
+        try {
+          localStorage.setItem('communityPosts', JSON.stringify(nextPosts));
+        } catch {}
+      }
     } catch {
-      setLoadError('Could not load community posts. Please try again.');
+      if (!background && posts.length === 0) {
+        setLoadError('Could not load community posts. Please try again.');
+      }
     } finally {
       if (append) {
         setLoadingMore(false);
-      } else {
+      } else if (!background) {
         setLoading(false);
       }
     }
+  };
+
+  const scrollToComposer = () => {
+    window.scrollTo(0, 0);
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   const handlePostSubmit = async (e) => {
@@ -196,6 +276,8 @@ const Community = () => {
       return;
     }
     try {
+      setAnimatingLikeId(postId);
+      setTimeout(() => setAnimatingLikeId(null), 450);
       const { data } = await api.post(`/community/${postId}/react`);
       setPosts((prev) =>
         prev.map((post) =>
@@ -207,6 +289,23 @@ const Community = () => {
     } catch (err) {
       setLoadError(err.response?.data?.error || err.message || 'Could not update like.');
     }
+  };
+  const handleSharePost = async (postId) => {
+    const post = posts.find((p) => p._id === postId);
+    if (!post) return;
+    const url = `${window.location.origin}/community`;
+    const text = post.text;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'What If', text, url });
+      } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setShareCopiedPostId(postId);
+      setTimeout(() => setShareCopiedPostId(null), 2000);
+    } catch {}
   };
   const handleReportPost = async (postId) => {
     if (!user) {
@@ -257,6 +356,12 @@ const Community = () => {
       setCommentsLoadError((prev) => ({ ...prev, [postId]: '' }));
       const { data } = await api.get(`/community/${postId}/comments`);
       setCommentsByPost((prev) => ({ ...prev, [postId]: Array.isArray(data) ? data : [] }));
+      const comments = Array.isArray(data) ? data : [];
+      const commentReportedMap = {};
+      comments.forEach((c) => { if (c.reported) commentReportedMap[c._id] = true; });
+      if (Object.keys(commentReportedMap).length) {
+        setReportedComments((prev) => ({ ...prev, ...commentReportedMap }));
+      }
     } catch {
       setCommentsLoadError((prev) => ({
         ...prev,
@@ -385,7 +490,7 @@ const Community = () => {
       </header>
 
       {/* Composer */}
-      <section className="border-b border-white/[0.08] px-4 sm:px-5 py-4">
+      <section ref={composerRef} className="border-b border-white/[0.08] px-4 sm:px-5 py-4">
         {!user ? (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <p className="font-body text-sm text-[#A1A1AA]">
@@ -496,9 +601,18 @@ const Community = () => {
       {/* Feed */}
       {loading ? (
         <div className="px-4 sm:px-5 py-16 text-center">
+          <div
+            className="w-5 h-5 rounded-full border-2 border-[#f2a93b]/30 border-t-[#f2a93b] animate-spin mx-auto mb-3"
+            aria-hidden="true"
+          />
           <p className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
             Loading posts...
           </p>
+          {showConnectingMessage && (
+            <p className="mt-2 font-mono text-xs text-[#A1A1AA]/60">
+              Connecting to server, this can take a moment…
+            </p>
+          )}
         </div>
       ) : loadError ? null : posts.length === 0 ? (
         <div className="px-4 sm:px-5 py-16 text-center">
@@ -507,7 +621,13 @@ const Community = () => {
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+        <>
+          {shareCopiedPostId && (
+            <div className="px-4 sm:px-5 py-2 text-center">
+              <span className="font-mono text-xs text-[#00ba7c]">Copied</span>
+            </div>
+          )}
+          <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
           {posts.map((post) => {
             const canDelete = Boolean(
               user &&
@@ -565,21 +685,60 @@ const Community = () => {
                           </svg>
                         </button>
                       ) : (
-                        <button
-                          type="button"
-                          disabled={
-                            reportingPostId === post._id ||
-                            Boolean(reportedPosts[post._id])
-                          }
-                          onClick={() => handleReportPost(post._id)}
-                          className="font-mono text-[10px] uppercase tracking-widest text-[#A1A1AA] hover:text-[#ff6b6b] transition disabled:opacity-50 cursor-pointer shrink-0"
+                        <div
+                          data-report-menu="true"
+                          className="relative shrink-0"
                         >
-                          {reportedPosts[post._id]
-                            ? 'Reported'
-                            : reportingPostId === post._id
-                              ? 'Reporting…'
-                              : 'Report'}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setOpenReportMenuPost(
+                              openReportMenuPost === post._id ? null : post._id
+                            )}
+                            aria-label="More options"
+                            className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-full transition-colors text-[#71767b] [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-[#F5F5F5]"
+                          >
+                            <svg
+                              aria-hidden="true"
+                              width="18"
+                              height="18"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.75"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <circle cx="12" cy="12" r="1" />
+                              <circle cx="17" cy="12" r="1" />
+                              <circle cx="7" cy="12" r="1" />
+                            </svg>
+                          </button>
+                          {openReportMenuPost === post._id && (
+                            <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
+                              <button
+                                type="button"
+                                disabled={
+                                  reportingPostId === post._id ||
+                                  Boolean(reportedPosts[post._id])
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleReportPost(post._id);
+                                  setOpenReportMenuPost(null);
+                                }}
+                                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap ${
+                                  reportedPosts[post._id]
+                                    ? 'text-[#71767b] disabled:opacity-100 disabled:cursor-default'
+                                    : 'text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171] disabled:opacity-50 disabled:cursor-not-allowed'
+                                }`}
+                              >
+                                <span className="font-medium text-[10px] tracking-wider">
+                                  {reportedPosts[post._id] ? 'Reported' : 'Report post'}
+                                </span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       )}
                     </div>
 
@@ -628,16 +787,43 @@ const Community = () => {
                           strokeWidth="1.7"
                           strokeLinecap="round"
                           strokeLinejoin="round"
+                          className={animatingLikeId === post._id && post.liked ? 'animate-heart-burst' : ''}
                         >
                           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                         </svg>
-                        {(post.likeCount ?? 0) > 0 && <span>{post.likeCount}</span>}
+                        {(post.likeCount ?? 0) > 0 && (
+                          <span className={animatingLikeId === post._id ? 'animate-count-pop' : ''}>
+                            {post.likeCount}
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Share"
+                        onClick={() => handleSharePost(post._id)}
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-full transition-colors text-[#A1A1AA] [@media(hover:hover)]:hover:bg-[#00ba7c]/10 [@media(hover:hover)]:hover:text-[#00ba7c]"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <path d="M22 2 11 13" />
+                          <path d="M22 2l-7 20-4-9-9-4z" />
+                        </svg>
                       </button>
                     </div>
 
                     {/* Replies Thread */}
                     {isExpanded && (
-                      <div ref={replyRef} className="mt-3 pt-3 border-t border-white/[0.06] border-l border-l-white/[0.12] pl-3.5 space-y-3 transition-opacity duration-200">
+                      <div ref={replyRef} className="mt-3 pt-3 border-l border-l-white/[0.12] pl-3.5 space-y-3 transition-opacity duration-200">
                         {commentsLoading[post._id] ? (
                           <div className="space-y-2.5 py-1">
                             <Skeleton className="h-3.5 w-1/3" />
@@ -706,21 +892,60 @@ const Community = () => {
                                         </svg>
                                       </button>
                                     ) : (
-                                      <button
-                                        type="button"
-                                        disabled={
-                                          reportingCommentId === comment._id ||
-                                          Boolean(reportedComments[comment._id])
-                                        }
-                                        onClick={() => handleReportComment(post._id, comment._id)}
-                                        className="font-mono text-[10px] uppercase tracking-widest text-[#A1A1AA] hover:text-[#ff6b6b] transition disabled:opacity-50 cursor-pointer"
+                                      <div
+                                        data-report-menu="true"
+                                        className="relative shrink-0"
                                       >
-                                        {reportedComments[comment._id]
-                                          ? 'Reported'
-                                          : reportingCommentId === comment._id
-                                            ? 'Reporting…'
-                                            : 'Report'}
+                                        <button
+                                          type="button"
+                                          onClick={() => setOpenReportMenuComment(
+                                            openReportMenuComment === comment._id ? null : comment._id
+                                          )}
+                                          aria-label="More options"
+                                        className="inline-flex items-center justify-center gap-1.5 h-8 min-w-8 px-2 rounded-full transition-colors text-[#71767b] [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-[#F5F5F5]"
+                                      >
+                                        <svg
+                                          aria-hidden="true"
+                                          width="18"
+                                          height="18"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="1.75"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        >
+                                          <circle cx="12" cy="12" r="1" />
+                                          <circle cx="17" cy="12" r="1" />
+                                          <circle cx="7" cy="12" r="1" />
+                                        </svg>
                                       </button>
+                                        {openReportMenuComment === comment._id && (
+                                          <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
+                                            <button
+                                              type="button"
+                                              disabled={
+                                                reportingCommentId === comment._id ||
+                                                Boolean(reportedComments[comment._id])
+                                              }
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleReportComment(post._id, comment._id);
+                                                setOpenReportMenuComment(null);
+                                              }}
+                                              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap ${
+                                                reportedComments[comment._id]
+                                                  ? 'text-[#71767b] disabled:opacity-100 disabled:cursor-default'
+                                                  : 'text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171] disabled:opacity-50 disabled:cursor-not-allowed'
+                                              }`}
+                                            >
+                                              <span className="font-medium text-[10px] tracking-wider">
+                                                {reportedComments[comment._id] ? 'Reported' : 'Report comment'}
+                                              </span>
+                                            </button>
+                                          </div>
+                                        )}
+                                      </div>
                                     )}
                                   </div>
                                   <p className="mt-0.5 font-body text-sm text-[#E4E4E7] break-words">
@@ -798,6 +1023,7 @@ const Community = () => {
             );
           })}
         </div>
+        </>
       )}
 
       {!loading && hasMore && (
@@ -873,6 +1099,18 @@ const Community = () => {
             </div>
           </div>
         </div>
+      )}
+      {user && showFab && (
+        <button
+          type="button"
+          onClick={scrollToComposer}
+          aria-label="New post"
+          className="fixed bottom-6 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#f2a93b] text-black shadow-lg sm:hidden"
+        >
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
       )}
     </div>
   );
