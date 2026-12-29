@@ -61,6 +61,7 @@ const Landing = () => {
             loop={!reducedMotion}
             playsInline
             preload="auto"
+            poster="/videos/space-bg-poster.webp"
             onError={() => setVideoFailed(true)}
             className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
           >

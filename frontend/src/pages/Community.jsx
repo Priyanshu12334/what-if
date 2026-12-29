@@ -600,19 +600,36 @@ const Community = () => {
 
       {/* Feed */}
       {loading ? (
-        <div className="px-4 sm:px-5 py-16 text-center">
-          <div
-            className="w-5 h-5 rounded-full border-2 border-[#f2a93b]/30 border-t-[#f2a93b] animate-spin mx-auto mb-3"
-            aria-hidden="true"
-          />
-          <p className="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">
-            Loading posts...
-          </p>
+        <div className="px-4 sm:px-5">
           {showConnectingMessage && (
-            <p className="mt-2 font-mono text-xs text-[#A1A1AA]/60">
+            <p className="pt-4 font-mono text-xs text-[#A1A1AA]/60">
               Connecting to server, this can take a moment…
             </p>
           )}
+          <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+            {[0, 1, 2].map((index) => (
+              <article key={index} className="px-4 sm:px-5 py-4">
+                <div className="flex gap-3">
+                  <div className="h-[36px] w-[36px] shrink-0 !rounded-full bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="h-3.5 w-24 shrink-0 bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                      <div className="h-3 w-14 shrink-0 bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                    </div>
+                    <div className="mt-1 space-y-1.5">
+                      <div className="h-3 w-full bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                      <div className="h-3 w-5/6 bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                    </div>
+                    <div className="mt-3 flex items-center gap-6 -ml-3">
+                      <div className="inline-flex h-8 min-w-8 items-center justify-center !rounded-[16px] bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                      <div className="inline-flex h-8 min-w-8 items-center justify-center !rounded-[16px] bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                      <div className="inline-flex h-8 min-w-8 items-center justify-center !rounded-[16px] bg-[#F5F5F5]/10 motion-safe:animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       ) : loadError ? null : posts.length === 0 ? (
         <div className="px-4 sm:px-5 py-16 text-center">

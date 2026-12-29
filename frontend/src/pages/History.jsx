@@ -71,25 +71,25 @@ const History = () => {
 
   return (
     <div className="max-w-5xl mx-auto px-6 py-16 text-left">
-      <div className="pb-8 flex items-end justify-between gap-3">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] block mb-2">
-            RECENT
-          </span>
+      <div className="pb-8">
+        <div className="font-mono text-xs uppercase tracking-widest text-[#f2a93b]">
+          RECENT
+        </div>
+        <div className="flex flex-nowrap items-center justify-between gap-3">
           <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#F5F5F5] whitespace-nowrap">
             Your past what-ifs
           </h1>
+          {history.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowClearConfirm(true)}
+              disabled={clearing}
+              className="inline-flex h-9 shrink-0 items-center whitespace-nowrap font-mono text-xs uppercase tracking-wider text-[#F06469] hover:text-[#D94B52] focus:text-[#ee6a6e] transition-colors duration-200 disabled:opacity-50"
+            >
+              {clearing ? 'Clearing…' : 'Clear All'}
+            </button>
+          )}
         </div>
-        {history.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setShowClearConfirm(true)}
-            disabled={clearing}
-            className="mb-1.5 sm:mb-3 shrink-0 whitespace-nowrap font-mono text-xs uppercase tracking-widest text-[#F06469] hover:text-[#D94B52] focus:text-[#ee6a6e] transition-colors duration-200 disabled:opacity-50"
-          >
-            {clearing ? 'Clearing…' : 'Clear All'}
-          </button>
-        )}
       </div>
 
       {showClearConfirm && (
@@ -99,10 +99,10 @@ const History = () => {
               Clear all recent questions?
             </h2>
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setShowClearConfirm(false)} className="border border-white/[0.08] px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-widest text-[#F5F5F5] transition hover:border-white/[0.08]">
+              <button type="button" onClick={() => setShowClearConfirm(false)} className="rounded-lg border border-white/[0.08] px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-widest text-[#F5F5F5] transition hover:border-white/[0.08]">
                 Cancel
               </button>
-              <button type="button" onClick={() => { setShowClearConfirm(false); clearAll(); }} className="bg-[#e5484d] px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-widest text-[#ffffff] transition-colors duration-200 hover:bg-[#e64046] focus:bg-[#e64046]" disabled={clearing}>
+              <button type="button" onClick={() => { setShowClearConfirm(false); clearAll(); }} className="rounded-lg bg-[#e5484d] px-5 py-2.5 font-body text-xs font-semibold uppercase tracking-widest text-[#ffffff] transition-colors duration-200 hover:bg-[#e64046] focus:bg-[#e64046]" disabled={clearing}>
                 Clear All
               </button>
             </div>

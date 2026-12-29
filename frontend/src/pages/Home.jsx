@@ -4,6 +4,56 @@ import { fetchCachedData, getCachedData, setCachedData } from '../api/memoryCach
 import { useAuth } from '../context/AuthContext';
 import Skeleton from '../components/Skeleton';
 
+const getIstDate = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+  const get = (type) => parts.find((part) => part.type === type)?.value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
+};
+
+const getYesterdayCacheKey = (userId, date) => `daily:yesterday:${userId}:${date}`;
+
+const isYesterdayDismissed = (userId, date) => {
+  if (!userId || !date) return false;
+  try {
+    return localStorage.getItem(`daily:yesterday-dismissed:${userId}:${date}`) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const isValidYesterdayResult = (data) =>
+  data &&
+  typeof data === 'object' &&
+  typeof data.label === 'string' &&
+  typeof data.date === 'string' &&
+  typeof data.question === 'string' &&
+  Number.isInteger(data.vote) &&
+  Array.isArray(data.options) &&
+  Boolean(data.options[data.vote]);
+
+const readYesterdayCache = (userId, date) => {
+  if (!userId) return null;
+  try {
+    const raw = localStorage.getItem(getYesterdayCacheKey(userId, date));
+    const data = raw ? JSON.parse(raw) : null;
+    return isValidYesterdayResult(data) ? data : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeYesterdayCache = (userId, date, data) => {
+  if (!userId) return;
+  try {
+    localStorage.setItem(getYesterdayCacheKey(userId, date), JSON.stringify(data));
+  } catch {}
+};
+
 const Home = () => {
   const { user } = useAuth();
   const cacheKey = `daily:${new Date().toISOString().slice(0, 10)}:${user?.id || 'current'}`;
@@ -17,9 +67,17 @@ const Home = () => {
   const [animProgress, setAnimProgress] = useState(null);
   const [justVoted, setJustVoted] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
-  const [yesterdayResult, setYesterdayResult] = useState(null);
-  const [yesterdayDismissed, setYesterdayDismissed] = useState(false);
-  const [yesterdayVisible, setYesterdayVisible] = useState(false);
+  const [initialYesterday] = useState(() => {
+    if (!user?.id) return null;
+    const date = getIstDate();
+    const data = readYesterdayCache(user.id, date);
+    if (!data) return null;
+    return { data, dismissed: isYesterdayDismissed(user.id, data.date) };
+  });
+  const [yesterdayResult, setYesterdayResult] = useState(initialYesterday?.data || null);
+  const [yesterdayDismissed, setYesterdayDismissed] = useState(Boolean(initialYesterday?.dismissed));
+  const [yesterdayVisible, setYesterdayVisible] = useState(Boolean(initialYesterday?.data) && !initialYesterday?.dismissed);
+  const restoredFromCacheRef = useRef(Boolean(initialYesterday?.data));
   const [feedbackPct, setFeedbackPct] = useState(null);
   const feedbackRafRef = useRef(null);
   const [error, setError] = useState('');
@@ -56,26 +114,31 @@ const Home = () => {
       if (!user) return;
       try {
         const { data } = await api.get('/daily/yesterday');
-        if (!data.label || !data.date) {
+        if (!data.label || !data.date || !data.question || data.vote === null || data.vote === undefined) {
           setYesterdayDismissed(true);
           return;
         }
-        const dismissedKey = `daily:yesterday-dismissed:${user.id}:${data.date}`;
-        const stored = localStorage.getItem(dismissedKey);
-        if (stored === '1') {
+        if (isYesterdayDismissed(user.id, data.date)) {
+          writeYesterdayCache(user.id, getIstDate(), data);
           setYesterdayDismissed(true);
           return;
         }
-        if (data.question && data.vote !== null && data.vote !== undefined) {
-          setYesterdayResult(data);
-          setYesterdayVisible(false);
-          requestAnimationFrame(() => {
+        setYesterdayDismissed(false);
+        const changed = !yesterdayResult || JSON.stringify(yesterdayResult) !== JSON.stringify(data);
+        if (changed) {
+          writeYesterdayCache(user.id, getIstDate(), data);
+          if (restoredFromCacheRef.current) {
+            setYesterdayResult(data);
+            setYesterdayVisible(true);
+          } else {
+            setYesterdayResult(data);
+            setYesterdayVisible(false);
             requestAnimationFrame(() => {
-              setYesterdayVisible(true);
+              requestAnimationFrame(() => {
+                setYesterdayVisible(true);
+              });
             });
-          });
-        } else {
-          setYesterdayDismissed(true);
+          }
         }
       } catch {}
     };
@@ -194,7 +257,7 @@ const Home = () => {
           >
             <div className="flex items-center justify-between gap-1">
               <span className="font-mono text-[10px] uppercase tracking-widest text-[#f2a93b]">
-                {yesterdayResult.label}
+                {yesterdayResult.label === 'YESTERDAY' ? "YESTERDAY'S RESULT" : 'LAST VOTE RESULT'}
               </span>
               <button
                 type="button"
