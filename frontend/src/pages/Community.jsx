@@ -846,26 +846,6 @@ const Community = () => {
                           </button>
                           {openReportMenuPost === post._id && (
                                            <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
-                                             {isPostOwner && (
-                                               <button
-                                                 type="button"
-                                                 onClick={(e) => {
-                                                   e.stopPropagation();
-                                                   setDeleteModalError('');
-                                                   setDeleteTarget({
-                                                     type: 'comment',
-                                                     postId: post._id,
-                                                     commentId: comment._id
-                                                   });
-                                                   setOpenReportMenuComment(null);
-                                                 }}
-                                                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171]"
-                                               >
-                                                 <span className="font-medium text-[10px] tracking-wider">
-                                                   Delete comment
-                                                 </span>
-                                               </button>
-                                             )}
                                              <button
                                 type="button"
                                 disabled={
@@ -1078,6 +1058,20 @@ const Community = () => {
                                       </button>
                                         {openReportMenuComment === comment._id && (
                                           <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
+                                              {isPostOwner && (
+                                                <button
+                                                  type="button"
+                                                  onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setDeleteModalError('');
+                                                    setDeleteTarget({ type: 'comment', postId: post._id, commentId: comment._id });
+                                                    setOpenReportMenuComment(null);
+                                                  }}
+                                                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171]"
+                                                >
+                                                  <span className="font-medium text-[10px] tracking-wider">Delete comment</span>
+                                                </button>
+                                              )}
                                             <button
                                               type="button"
                                               disabled={
