@@ -603,7 +603,7 @@ const Community = () => {
         {!user ? (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <p className="font-body text-sm text-[#A1A1AA]">
-              Sign in to share a what-if with the community.
+               Log in to share a what-if with the community.
             </p>
             <Link
               to="/login"
@@ -758,7 +758,12 @@ const Community = () => {
             const canDelete = Boolean(
               user &&
               (post.isOwner === true ||
-                (post.user && (post.user === user.id || post.user?._id === user.id)))
+                String(post.authorId ?? post.user?._id ?? post.user ?? post.userId ?? post.ownerId ?? '') === String(user.id))
+            );
+            const isPostOwner = Boolean(
+              user &&
+              (post.isOwner === true ||
+                String(post.authorId ?? post.user?._id ?? post.user ?? post.userId ?? post.ownerId ?? '') === String(user.id))
             );
             const activeReaction =
               myReactions[post._id] !== undefined ? myReactions[post._id] : post.myReaction;
@@ -860,9 +865,29 @@ const Community = () => {
                               >
                                 <span className="font-medium text-[10px] tracking-wider">
                                   {reportedPosts[post._id] ? 'Reported' : 'Report post'}
-                                </span>
-                              </button>
-                            </div>
+                                               </span>
+                                             </button>
+                                             {isPostOwner && !comment.isOwner && (
+                                               <button
+                                                 type="button"
+                                                 onClick={(e) => {
+                                                   e.stopPropagation();
+                                                   setDeleteModalError('');
+                                                   setDeleteTarget({
+                                                     type: 'comment',
+                                                     postId: post._id,
+                                                     commentId: comment._id
+                                                   });
+                                                   setOpenReportMenuComment(null);
+                                                 }}
+                                                 className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171]"
+                                               >
+                                                 <span className="font-medium text-[10px] tracking-wider">
+                                                   Delete comment
+                                                 </span>
+                                               </button>
+                                             )}
+                                           </div>
                           )}
                         </div>
                       )}
@@ -1092,7 +1117,7 @@ const Community = () => {
                           {!user ? (
                             <Link
                               to="/login"
-                              className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] hover:underline"
+                              className="font-mono text-xs uppercase tracking-widest text-[#f2a93b] no-underline hover:no-underline focus:no-underline active:no-underline hover:text-[#FFB52E]"
                             >
                               Login to comment
                             </Link>

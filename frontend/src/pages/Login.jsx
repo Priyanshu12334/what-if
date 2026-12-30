@@ -119,13 +119,13 @@ const Login = () => {
     <AuthLayout
       badge="WELCOME BACK"
       headline="Your universes await."
-      subtext="Sign in to vote, keep your streak alive and compare your votes with real users."
+      subtext="Log in to vote, keep your streak alive and compare your votes with the community."
     >
       <h1 className="font-heading text-2xl font-bold text-[#F5F5F5] mb-2 text-center">
         Welcome back
       </h1>
       <p className="font-body text-sm text-[#A1A1AA] mb-6 text-center">
-        Sign in to explore what-if scenarios
+        Log in to explore what-if scenarios
       </p>
 
       {registered && (
@@ -187,7 +187,7 @@ const Login = () => {
               className="h-4 w-4 shrink-0 rounded-full border-2 border-white/30 border-t-white animate-spin motion-reduce:animate-none"
             />
           )}
-          {loading ? 'Signing in...' : 'Sign In'}
+          {loading ? 'Logging in...' : 'Login'}
         </button>
 
         <p

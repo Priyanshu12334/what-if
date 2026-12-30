@@ -165,11 +165,17 @@ const Landing = () => {
             What you get
           </h2>
 
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             <div>
               <h4 className="font-heading text-lg font-normal text-[#f2a93b] mb-2">Daily</h4>
               <p className="font-body text-sm text-[#A1A1AA] leading-relaxed">
                 A new what-if every day. Pick what you think would happen and see how others voted.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-heading text-lg font-normal text-[#f2a93b] mb-2">Community</h4>
+              <p className="font-body text-sm text-[#A1A1AA] leading-relaxed">
+                Post your own what-ifs. Like, comment and share what others are asking.
               </p>
             </div>
             <div>

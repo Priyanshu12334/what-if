@@ -476,7 +476,13 @@ export const deleteComment = async (req, res) => {
     if (!comment) {
       return res.status(404).json({ error: 'Comment not found.' });
     }
-    if (comment.user.toString() !== req.user.id) {
+    const isAuthor = comment.user.toString() === req.user.id;
+    let isPostOwner = false;
+    if (!isAuthor) {
+      const post = await CommunityPost.findById(comment.post).select('user');
+      isPostOwner = !!post && post.user.toString() === req.user.id;
+    }
+    if (!isAuthor && !isPostOwner) {
       return res.status(403).json({ error: 'Forbidden' });
     }
 
