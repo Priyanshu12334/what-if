@@ -845,29 +845,8 @@ const Community = () => {
                             </svg>
                           </button>
                           {openReportMenuPost === post._id && (
-                            <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
-                              <button
-                                type="button"
-                                disabled={
-                                  reportingPostId === post._id ||
-                                  Boolean(reportedPosts[post._id])
-                                }
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleReportPost(post._id);
-                                  setOpenReportMenuPost(null);
-                                }}
-                                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap ${
-                                  reportedPosts[post._id]
-                                    ? 'text-[#71767b] disabled:opacity-100 disabled:cursor-default'
-                                    : 'text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171] disabled:opacity-50 disabled:cursor-not-allowed'
-                                }`}
-                              >
-                                <span className="font-medium text-[10px] tracking-wider">
-                                  {reportedPosts[post._id] ? 'Reported' : 'Report post'}
-                                               </span>
-                                             </button>
-                                             {isPostOwner && !comment.isOwner && (
+                                           <div className="absolute right-0 mt-2 w-max whitespace-nowrap rounded-md border border-white/[0.08] bg-[#0D0D0D] p-1 shadow-lg z-50">
+                                             {isPostOwner && (
                                                <button
                                                  type="button"
                                                  onClick={(e) => {
@@ -887,7 +866,28 @@ const Community = () => {
                                                  </span>
                                                </button>
                                              )}
-                                           </div>
+                                             <button
+                                type="button"
+                                disabled={
+                                  reportingPostId === post._id ||
+                                  Boolean(reportedPosts[post._id])
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleReportPost(post._id);
+                                  setOpenReportMenuPost(null);
+                                }}
+                                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap ${
+                                  reportedPosts[post._id]
+                                    ? 'text-[#71767b] disabled:opacity-100 disabled:cursor-default'
+                                    : 'text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171] disabled:opacity-50 disabled:cursor-not-allowed'
+                                }`}
+                              >
+                                <span className="font-medium text-[10px] tracking-wider">
+                                  {reportedPosts[post._id] ? 'Reported' : 'Report post'}
+                                                </span>
+                                              </button>
+                                            </div>
                           )}
                         </div>
                       )}
