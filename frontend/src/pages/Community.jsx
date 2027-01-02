@@ -1067,9 +1067,9 @@ const Community = () => {
                                                     setDeleteTarget({ type: 'comment', postId: post._id, commentId: comment._id });
                                                     setOpenReportMenuComment(null);
                                                   }}
-                                                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171]"
+                                                  className="flex w-full min-h-[36px] items-center gap-2 rounded-md px-3 py-2 text-left whitespace-nowrap text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171]"
                                                 >
-                                                  <span className="font-medium text-[10px] tracking-wider">Delete comment</span>
+                                                  <span className="font-medium text-[13px] tracking-wider">Delete comment</span>
                                                 </button>
                                               )}
                                             <button
@@ -1083,13 +1083,13 @@ const Community = () => {
                                                 handleReportComment(post._id, comment._id);
                                                 setOpenReportMenuComment(null);
                                               }}
-                                              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left whitespace-nowrap ${
+                                              className={`flex w-full min-h-[36px] items-center gap-2 rounded-md px-3 py-2 text-left whitespace-nowrap ${
                                                 reportedComments[comment._id]
                                                   ? 'text-[#71767b] disabled:opacity-100 disabled:cursor-default'
                                                   : 'text-[#F5F5F5] hover:bg-[#f87171]/10 hover:text-[#f87171] disabled:opacity-50 disabled:cursor-not-allowed'
                                               }`}
                                             >
-                                              <span className="font-medium text-[10px] tracking-wider">
+                                              <span className="font-medium text-[13px] tracking-wider">
                                                 {reportedComments[comment._id] ? 'Reported' : 'Report comment'}
                                               </span>
                                             </button>

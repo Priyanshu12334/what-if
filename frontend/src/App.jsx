@@ -14,6 +14,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Contact from './pages/Contact';
 import Community from './pages/Community';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 
 const LegacyCategoryRedirect = () => {
   const { slug } = useParams();
@@ -24,7 +26,7 @@ const ContactScrollReset = () => {
   const { pathname } = useLocation();
 
   useLayoutEffect(() => {
-    if (pathname === '/contact') window.scrollTo(0, 0);
+    if (pathname === '/contact' || pathname === '/privacy' || pathname === '/terms') window.scrollTo(0, 0);
   }, [pathname]);
 
   return null;
@@ -49,6 +51,8 @@ const App = () => {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/community" element={<Community />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/daily" element={<Home />} />

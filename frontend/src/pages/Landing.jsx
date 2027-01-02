@@ -203,7 +203,7 @@ const Landing = () => {
       <footer className="mt-20 w-full border-t border-white/[0.08] bg-[#000000] text-left">
         <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:py-12">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-[2fr_1fr_1fr] md:gap-x-12 md:gap-y-8">
-            <div className="col-span-2 flex min-w-0 flex-col items-start gap-2 md:col-span-1">
+            <div className="col-span-2 flex min-w-0 flex-col items-center text-center gap-2 md:col-span-1 md:items-start md:text-left">
               <Link to="/" className="inline-flex min-h-10 items-center font-heading text-base font-bold tracking-tight sm:text-lg">
                 <span><span className="text-[#FFFFFF]">WHAT</span><span className="text-[#f2a93b]"> IF?</span></span>
               </Link>
@@ -217,7 +217,7 @@ const Landing = () => {
                 <Link to="/register" className="inline-flex min-h-10 items-center font-body text-sm text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">Register</Link>
               </div>
             </div>
-            <div className="flex min-w-0 flex-col items-start">
+            <div className="flex min-w-0 flex-col items-start justify-self-end md:justify-self-auto">
               <h2 className="mb-2 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">SOCIAL</h2>
               <div className="flex flex-col items-start">
                 <a href="https://github.com/Priyanshu12334" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-3 font-body text-sm text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">
@@ -235,9 +235,14 @@ const Landing = () => {
               </div>
             </div>
           </div>
-          <div className="mt-6 flex flex-row items-center justify-between gap-2 border-t border-white/10 pt-4 text-[11px] sm:text-xs whitespace-nowrap">
-            <p className="font-body text-[#A1A1AA]">Built by Priyanshu Suyal</p>
-            <p className="font-body text-[#A1A1AA]">&copy; 2026 WHAT IF?</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-4 border-t border-white/10 pt-4 text-[13px] sm:flex-nowrap sm:gap-2 sm:text-xs">
+            <p className="order-1 font-body text-[#A1A1AA] whitespace-nowrap">Built by Priyanshu Suyal</p>
+            <p className="order-3 basis-full flex items-center justify-center font-body text-[#A1A1AA] whitespace-nowrap sm:order-2 sm:basis-auto">
+              <Link to="/privacy" className="inline-flex min-h-[36px] sm:min-h-0 -my-2 sm:my-0 items-center text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">Privacy</Link>
+              <span aria-hidden="true" className="mx-3">&middot;</span>
+              <Link to="/terms" className="inline-flex min-h-[36px] sm:min-h-0 -my-2 sm:my-0 items-center text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">Terms</Link>
+            </p>
+            <p className="order-2 font-body text-[#A1A1AA] whitespace-nowrap sm:order-3">&copy; {new Date().getFullYear()} WHAT IF?</p>
           </div>
         </div>
       </footer>

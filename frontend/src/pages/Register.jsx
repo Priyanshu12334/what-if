@@ -210,6 +210,18 @@ const Register = () => {
           Login
         </Link>
       </p>
+
+      <p className="mt-3 font-body text-[11px] text-[#A1A1AA] text-center">
+        By creating an account, you agree to our{' '}
+        <Link to="/terms" className="text-[#f2a93b] transition-colors duration-200 hover:text-[#FFB52E] no-underline">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" className="text-[#f2a93b] transition-colors duration-200 hover:text-[#FFB52E] no-underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </AuthLayout>
   );
 };
