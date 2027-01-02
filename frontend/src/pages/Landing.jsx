@@ -203,7 +203,7 @@ const Landing = () => {
       <footer className="mt-20 w-full border-t border-white/[0.08] bg-[#000000] text-left">
         <div className="mx-auto w-full max-w-6xl px-6 py-10 sm:py-12">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-[2fr_1fr_1fr] md:gap-x-12 md:gap-y-8">
-            <div className="col-span-2 flex min-w-0 flex-col items-center text-center gap-2 md:col-span-1 md:items-start md:text-left">
+            <div className="col-span-2 flex min-w-0 flex-col items-start gap-2 md:col-span-1">
               <Link to="/" className="inline-flex min-h-10 items-center font-heading text-base font-bold tracking-tight sm:text-lg">
                 <span><span className="text-[#FFFFFF]">WHAT</span><span className="text-[#f2a93b]"> IF?</span></span>
               </Link>
@@ -217,7 +217,7 @@ const Landing = () => {
                 <Link to="/register" className="inline-flex min-h-10 items-center font-body text-sm text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">Register</Link>
               </div>
             </div>
-            <div className="flex min-w-0 flex-col items-start justify-self-end md:justify-self-auto">
+            <div className="flex min-w-0 flex-col items-start">
               <h2 className="mb-2 font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">SOCIAL</h2>
               <div className="flex flex-col items-start">
                 <a href="https://github.com/Priyanshu12334" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-3 font-body text-sm text-[#A1A1AA] transition-colors duration-200 hover:text-[#FFB52E] no-underline">
